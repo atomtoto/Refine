@@ -1,36 +1,96 @@
+import AtomShared
 import SwiftUI
+import UIKit
 
 struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
     @State private var icon = AppIcon.current
     @State private var iconError: String?
-    @ScaledMetric(relativeTo: .body) private var previewSize = 60
+    /// The size of the icon previews, scaled with the text like in the other apps.
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 40
+    /// From iOS 26, the grouped list rows have a 26 pt continuous corner, but the inline
+    /// picker rows inset their content by 12 pt only. The row content pads the rest of the
+    /// corner radius minus the icon's own corner radius, so the end of the icon's rounding
+    /// aligns with the end of the row's rounding, keeping the label's gap to its name.
+    private var appIconLeadingPadding: CGFloat {
+        guard #available(iOS 26, *) else { return 0 }
+        let rowCornerRadius: CGFloat = 26
+        let pickerRowInset: CGFloat = 12
+        return max(0, rowCornerRadius - pickerRowInset - iconSize * 0.225)
+    }
 
-    @Environment(\.dismiss) private var dismiss
+    /// The system shows its own confirmation when the icon changes.
+    private var iconSelection: Binding<AppIcon> {
+        Binding {
+            icon
+        } set: { choice in
+            let previous = icon
+            icon = choice
+            updateIcon(restoring: previous)
+        }
+    }
+
+    /// Gives the app the icon of the chosen style, unless it already has it.
+    /// A refused change puts the style back when `previous` is given.
+    private func updateIcon(restoring previous: AppIcon? = nil) {
+        let name = icon.alternateIconName
+        guard UIApplication.shared.supportsAlternateIcons,
+              UIApplication.shared.alternateIconName != name else { return }
+        iconError = nil
+        Task {
+            do {
+                try await UIApplication.shared.setAlternateIconName(name)
+            } catch {
+                if let previous { icon = previous }
+                iconError = String(localized: "L'icône n'a pas pu être changée.")
+            }
+        }
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Icône de l'app") {
-                    Picker("Icône de l'app", selection: $icon) {
-                        ForEach(AppIcon.allCases) { icon in
-                            // An HStack rather than a Label: a list row sizes Label icons for SF Symbols.
-                            HStack(spacing: 14) {
-                                Image(icon.preview)
-                                    .resizable()
-                                    .frame(width: previewSize, height: previewSize)
-                                    .accessibilityHidden(true)
-                                VStack(alignment: .leading) {
-                                    Text(icon.title)
-                                    Text(icon.detail)
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
+                Section {
+                    Picker("Icône de l'app", selection: iconSelection) {
+                        ForEach(AppIcon.allCases) { choice in
+                            Label {
+                                Text(choice.title)
+                            } icon: {
+                                AppIconPreview(Image(choice.preview), size: iconSize)
                             }
-                            .tag(icon)
+                            .padding(.leading, appIconLeadingPadding)
+                            .tag(choice)
                         }
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
+                } header: {
+                    Text("Icône de l'app")
+                } footer: {
+                    if let iconError {
+                        Text(iconError).foregroundStyle(.red)
+                    }
+                }
+                .disabled(!UIApplication.shared.supportsAlternateIcons)
+
+                Section {
+                    NavigationLink {
+                        FeedbackView()
+                    } label: {
+                        Label("Envoyer un commentaire", systemImage: "text.bubble")
+                    }
+                } header: {
+                    Text("Commentaires")
+                } footer: {
+                    Text("Un bug, une idée, un mot gentil — depuis le formulaire, une issue GitHub ou un e-mail.")
+                }
+
+                Section("À propos") {
+                    NavigationLink {
+                        AboutMeView()
+                    } label: {
+                        Label("À propos de moi", systemImage: "person.crop.circle")
+                    }
                 }
             }
             .navigationTitle("Réglages")
@@ -39,24 +99,6 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("OK", systemImage: "checkmark", role: .confirm) { dismiss() }
                 }
-            }
-            .onChange(of: icon) { _, icon in
-                Task {
-                    do {
-                        try await icon.apply()
-                    } catch {
-                        iconError = error.localizedDescription
-                        self.icon = .current
-                    }
-                }
-            }
-            .alert(
-                "Impossible de changer l'icône",
-                isPresented: Binding(get: { iconError != nil }, set: { if !$0 { iconError = nil } })
-            ) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(iconError ?? "")
             }
         }
     }

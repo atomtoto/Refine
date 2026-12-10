@@ -40,3 +40,5 @@ xcodebuild -project Refine.xcodeproj -scheme Refine -destination 'platform=iOS S
 ```
 
 L'icône est un document Icon Composer (`Refine/AppIcon.icon`) dont le fond est un vrai spectrogramme, généré par `Tools/IconSpectrogram`. L'ancienne icône reste proposée dans les Réglages de l'app (icône alternative `AppIconClassic`).
+
+Les aperçus du sélecteur d'icône sont les exports iOS 27 d'`AppIcon.icon` et d'`AppIconClassic.icon` : `ictool <document>.icon --export-image --platform iOS --rendition Default|Dark --width 360 --height 360 --scale 1 --design-generation 27` (`ictool` est dans `Icon Composer.app`). Les pages À propos et Commentaires viennent du paquet `Atom-Shared`, dont l'icône Refine reprend cet export.

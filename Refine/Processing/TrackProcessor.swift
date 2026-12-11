@@ -39,7 +39,7 @@ final class TrackProcessor {
                 analyze(track)
             } catch {
                 TrackFiles.removeFiles(for: id)
-                lastError = "Impossible d'importer « \(url.lastPathComponent) » : \(error.localizedDescription)"
+                lastError = String(localized: "Impossible d'importer « \(url.lastPathComponent) » : \(error.localizedDescription)")
             }
         }
         return imported
@@ -146,7 +146,7 @@ final class TrackProcessor {
                 try? FileManager.default.removeItem(at: workingURL)
                 if !(error is CancellationError) {
                     outcome = .failed
-                    lastError = "La restauration a échoué : \(error.localizedDescription)"
+                    lastError = String(localized: "La restauration a échoué : \(error.localizedDescription)")
                 }
             }
         }

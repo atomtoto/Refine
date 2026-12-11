@@ -7,8 +7,8 @@ enum ApolloError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .modelMissing: "Le modèle Apollo n'est pas inclus dans cette version de l'app."
-        case .unexpectedOutput: "Le modèle Apollo a renvoyé un résultat inattendu."
+        case .modelMissing: String(localized: "Le modèle Apollo n'est pas inclus dans cette version de l'app.")
+        case .unexpectedOutput: String(localized: "Le modèle Apollo a renvoyé un résultat inattendu.")
         }
     }
 }

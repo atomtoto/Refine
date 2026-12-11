@@ -114,7 +114,7 @@ private struct TrackTitle: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(attributes.title)
                 .font(.headline)
-            Text(attributes.artist ?? "Artiste inconnu")
+            Text(attributes.artist ?? String(localized: "Artiste inconnu"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

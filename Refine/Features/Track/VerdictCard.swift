@@ -28,7 +28,7 @@ struct VerdictCard: View {
                 .gaugeStyle(.accessoryCircular)
                 .tint(Gradient(colors: [.red, .orange, .yellow, .green]))
                 .accessibilityLabel("Bande passante intacte")
-                .accessibilityValue("\(Int(analysis.fidelity * 100)) %")
+                .accessibilityValue(analysis.fidelity.formatted(.percent.precision(.fractionLength(0))))
             }
 
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
@@ -38,11 +38,11 @@ struct VerdictCard: View {
                 }
                 GridRow {
                     Fact(title: "Coupure", value: analysis.cutoffFrequency.kilohertz)
-                    Fact(title: "Source estimée", value: analysis.estimatedBitrate.map { "≈ \($0) kbps" } ?? "Sans perte")
+                    Fact(title: "Source estimée", value: analysis.estimatedBitrate.map { "≈ \($0) kbps" } ?? String(localized: "Sans perte"))
                 }
                 GridRow {
                     Fact(title: "Stéréo", value: stereoDescription)
-                    Fact(title: "Saturation", value: analysis.isClipped ? "Détectée" : "Aucune")
+                    Fact(title: "Saturation", value: analysis.isClipped ? String(localized: "Détectée") : String(localized: "Aucune"))
                 }
                 if analysis.tonal != nil || analysis.loudness != nil {
                     GridRow {
@@ -55,7 +55,7 @@ struct VerdictCard: View {
             if let restoredAnalysis {
                 Divider()
                 Label {
-                    Text("Après Refine\(restoredEngine.map { " (\($0))" } ?? "") : \(spectrumSummary(restoredAnalysis)), en \(restoredAnalysis.codec == .aac ? "AAC 256 kbps" : "16 bits · 44,1 kHz").")
+                    Text(afterRestoration(restoredAnalysis))
                 } icon: {
                     Image(systemName: "sparkles")
                         .foregroundStyle(.tint)
@@ -73,18 +73,25 @@ struct VerdictCard: View {
         .glassEffect(.regular, in: .rect(cornerRadius: 28))
     }
 
+    private func afterRestoration(_ restored: AudioAnalysis) -> String {
+        let engine = restoredEngine.map { " (\($0))" } ?? ""
+        let format = restored.codec == .aac
+            ? String(localized: "AAC 256 kbps") : String(localized: "16 bits · 44,1 kHz")
+        return String(localized: "Après Refine\(engine) : \(spectrumSummary(restored)), en \(format).")
+    }
+
     private func spectrumSummary(_ restored: AudioAnalysis) -> String {
         restored.cutoffFrequency > analysis.cutoffFrequency + 500
-            ? "spectre étendu jusqu'à \(restored.cutoffFrequency.kilohertz)"
-            : "spectre d'origine conservé"
+            ? String(localized: "spectre étendu jusqu'à \(restored.cutoffFrequency.kilohertz)")
+            : String(localized: "spectre d'origine conservé")
     }
 
     private var stereoDescription: String {
         guard let stereo = analysis.stereo else { return "—" }
         switch stereo.kind {
-        case .mono: return "Mono"
-        case .intact: return "Intacte"
-        case .collapsed: return stereo.collapseFrequency.map { "Resserrée > \($0.kilohertz)" } ?? "Resserrée"
+        case .mono: return String(localized: "Mono")
+        case .intact: return String(localized: "Intacte")
+        case .collapsed: return stereo.collapseFrequency.map { String(localized: "Resserrée > \($0.kilohertz)") } ?? String(localized: "Resserrée")
         }
     }
 
@@ -99,16 +106,16 @@ struct VerdictCard: View {
 
     private var explanation: String {
         let cutoff = analysis.cutoffFrequency.kilohertz
-        let source = analysis.estimatedBitrate.map { "≈ \($0) kbps" } ?? "compressée"
+        let source = analysis.estimatedBitrate.map { "≈ \($0) kbps" } ?? String(localized: "compressée")
         switch analysis.verdict {
         case .authenticLossless:
-            return "Le spectre s'étend jusqu'à \(cutoff) : ce fichier n'a jamais été compressé avec perte."
+            return String(localized: "Le spectre s'étend jusqu'à \(cutoff) : ce fichier n'a jamais été compressé avec perte.")
         case .fakeLossless:
-            return "Malgré son format sans perte, tout est coupé au-dessus de \(cutoff) : c'est une source \(source) convertie."
+            return String(localized: "Malgré son format sans perte, tout est coupé au-dessus de \(cutoff) : c'est une source \(source) convertie.")
         case .transparentLossy:
-            return "La coupure à \(cutoff) est presque inaudible. La restauration aura un effet subtil."
+            return String(localized: "La coupure à \(cutoff) est presque inaudible. La restauration aura un effet subtil.")
         case .lossy:
-            return "La compression a supprimé tout ce qui dépasse \(cutoff) (source \(source)). Refine peut reconstruire ces aigus."
+            return String(localized: "La compression a supprimé tout ce qui dépasse \(cutoff) (source \(source)). Refine peut reconstruire ces aigus.")
         }
     }
 }
@@ -118,14 +125,14 @@ extension TonalProfile {
     var title: String {
         let words = issues.map { issue in
             switch issue {
-            case .dull: "sourde"
-            case .bright: "brillante"
-            case .heavyBass: "chargée en grave"
-            case .thinBass: "maigre"
-            case .muddy: "bas-médium chargé"
+            case .dull: String(localized: "sourde")
+            case .bright: String(localized: "brillante")
+            case .heavyBass: String(localized: "chargée en grave")
+            case .thinBass: String(localized: "maigre")
+            case .muddy: String(localized: "bas-médium chargé")
             }
         }
-        guard let first = words.first else { return "Équilibrée" }
+        guard let first = words.first else { return String(localized: "Équilibrée") }
         return ([first.prefix(1).uppercased() + first.dropFirst()] + words.dropFirst()).joined(separator: " · ")
     }
 }
@@ -135,15 +142,15 @@ extension LoudnessProfile {
     var title: String {
         let level = "\(integrated.formatted(.number.precision(.fractionLength(1)))) LUFS"
         switch kind {
-        case .squashed: return "Écrasée · \(level)"
-        case .natural: return "Naturelle · \(level)"
-        case .weak: return "Faible · \(level)"
+        case .squashed: return String(localized: "Écrasée · \(level)")
+        case .natural: return String(localized: "Naturelle · \(level)")
+        case .weak: return String(localized: "Faible · \(level)")
         }
     }
 }
 
 private struct Fact: View {
-    var title: String
+    var title: LocalizedStringKey
     var value: String
 
     var body: some View {

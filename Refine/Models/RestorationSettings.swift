@@ -8,9 +8,9 @@ struct RestorationSettings: Codable, Hashable, Sendable {
 
         var title: String {
             switch self {
-            case .subtle: "Subtil"
-            case .balanced: "Équilibré"
-            case .intense: "Intense"
+            case .subtle: String(localized: "Subtil")
+            case .balanced: String(localized: "Équilibré")
+            case .intense: String(localized: "Intense")
             }
         }
 
@@ -39,8 +39,8 @@ struct RestorationSettings: Codable, Hashable, Sendable {
         /// What the file is, as shown next to the export.
         var summary: String {
             switch self {
-            case .alac, .wav: "16 bits · 44,1 kHz"
-            case .aac: "AAC 256 kbps · 44,1 kHz"
+            case .alac, .wav: String(localized: "16 bits · 44,1 kHz")
+            case .aac: String(localized: "AAC 256 kbps · 44,1 kHz")
             }
         }
 
@@ -100,8 +100,8 @@ struct RestorationSettings: Codable, Hashable, Sendable {
 
         var title: String {
             switch self {
-            case .gpu: "GPU (rapide)"
-            case .cpu: "Processeur"
+            case .gpu: String(localized: "GPU (rapide)")
+            case .cpu: String(localized: "Processeur")
             }
         }
     }

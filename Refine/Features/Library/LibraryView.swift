@@ -24,30 +24,15 @@ struct LibraryView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $selection) {
-                ForEach(filteredTracks) { track in
-                    NavigationLink(value: track) {
-                        TrackRow(track: track)
-                    }
-                    .swipeActions {
-                        Button("Supprimer", systemImage: "trash", role: .destructive) { delete(track) }
-                    }
-                    .contextMenu {
-                        if let restoredURL = track.restoredURL {
-                            ShareLink(item: restoredURL) {
-                                Label("Partager la version restaurée", systemImage: "square.and.arrow.up")
-                            }
-                        }
-                        ShareLink(item: track.originalURL) {
-                            Label("Partager l'original", systemImage: "doc.on.doc")
-                        }
-                        Divider()
-                        Button("Supprimer", systemImage: "trash", role: .destructive) { delete(track) }
-                    }
+            // Nothing to search in an empty library.
+            Group {
+                if tracks.isEmpty {
+                    trackList
+                } else {
+                    trackList.searchable(text: $searchText, prompt: "Titre ou artiste")
                 }
             }
             .navigationTitle("Refine")
-            .searchable(text: $searchText, prompt: "Titre ou artiste")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Réglages", systemImage: "gearshape") { showingSettings = true }
@@ -91,6 +76,31 @@ struct LibraryView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(processor.lastError ?? "")
+        }
+    }
+
+    private var trackList: some View {
+        List(selection: $selection) {
+            ForEach(filteredTracks) { track in
+                NavigationLink(value: track) {
+                    TrackRow(track: track)
+                }
+                .swipeActions {
+                    Button("Supprimer", systemImage: "trash", role: .destructive) { delete(track) }
+                }
+                .contextMenu {
+                    if let restoredURL = track.restoredURL {
+                        ShareLink(item: restoredURL) {
+                            Label("Partager la version restaurée", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                    ShareLink(item: track.originalURL) {
+                        Label("Partager l'original", systemImage: "doc.on.doc")
+                    }
+                    Divider()
+                    Button("Supprimer", systemImage: "trash", role: .destructive) { delete(track) }
+                }
+            }
         }
     }
 

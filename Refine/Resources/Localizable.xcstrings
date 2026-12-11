@@ -1,0 +1,2058 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "%@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%lld attaques débarrassées du pré-écho": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld attacks cleaned of pre-echo"
+          }
+        }
+      }
+    },
+    "%lld k": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld k"
+          }
+        }
+      }
+    },
+    "%lld sifflantes adoucies": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sibilants softened"
+          }
+        }
+      }
+    },
+    "1 attaque débarrassée du pré-écho": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 attack cleaned of pre-echo"
+          }
+        }
+      }
+    },
+    "1 sifflante adoucie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 sibilant softened"
+          }
+        }
+      }
+    },
+    "16 bits · 44,1 kHz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "16-bit · 44.1 kHz"
+          }
+        }
+      }
+    },
+    "AAC 256 kbps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AAC 256 kbps"
+          }
+        }
+      }
+    },
+    "AAC 256 kbps · 44,1 kHz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AAC 256 kbps · 44.1 kHz"
+          }
+        }
+      }
+    },
+    "ALAC et WAV sont sans perte, en qualité CD. AAC 256 kbps est le format d'Apple Music et celui qu'utilisent les AirPods en Bluetooth : 4 à 5 fois plus léger, sans différence audible au casque.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALAC and WAV are lossless, at CD quality. AAC 256 kbps is the format Apple Music uses and what AirPods get over Bluetooth: 4 to 5 times smaller, with no audible difference on headphones."
+          }
+        }
+      }
+    },
+    "Adoucir sifflantes et duretés": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soften sibilance and harshness"
+          }
+        }
+      }
+    },
+    "Adoucit le son « métallique » des MP3 à bas débit.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Softens the “metallic” sound of low-bitrate MP3s."
+          }
+        }
+      }
+    },
+    "Aigus adoucis de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highs softened by %@"
+          }
+        }
+      }
+    },
+    "Aigus perdus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lost highs"
+          }
+        }
+      }
+    },
+    "Aigus reconstruits renforcés de %lld dB": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebuilt highs lifted by %lld dB"
+          }
+        }
+      }
+    },
+    "Amélioration": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enhancement"
+          }
+        }
+      }
+    },
+    "Améliorer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Improve"
+          }
+        }
+      }
+    },
+    "Améliorer le son": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Improve the sound"
+          }
+        }
+      }
+    },
+    "Analyse du spectre…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analysing the spectrum…"
+          }
+        }
+      }
+    },
+    "Annuler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Apollo, par Kai Li et Yi Luo (Université Tsinghua, Tencent AI Lab), sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). [Code source et article](https://github.com/JusperLee/Apollo).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apollo, by Kai Li and Yi Luo (Tsinghua University, Tencent AI Lab), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Source code and paper](https://github.com/JusperLee/Apollo)."
+          }
+        }
+      }
+    },
+    "Après Refine%@ : %@, en %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After Refine%1$@: %2$@, in %3$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Après Refine%1$@ : %2$@, en %3$@."
+          }
+        }
+      }
+    },
+    "Artiste inconnu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown artist"
+          }
+        }
+      }
+    },
+    "Aucun morceau sélectionné": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No track selected"
+          }
+        }
+      }
+    },
+    "Aucune": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Audio spatial disponible : réglez-le depuis le centre de contrôle.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spatial Audio available: set it from Control Center."
+          }
+        }
+      }
+    },
+    "Baissé un peu pour laisser place au punch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lowered slightly to make room for punch."
+          }
+        }
+      }
+    },
+    "Bande passante intacte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intact bandwidth"
+          }
+        }
+      }
+    },
+    "Bas-médium désengorgé de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low mids cleared by %@"
+          }
+        }
+      }
+    },
+    "Basse et grosse caisse au centre sous 120 Hz, pour un grave plus net. S'applique à tous les morceaux stéréo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kick and bass at the centre below 120 Hz, for a tighter low end. Applies to every stereo track."
+          }
+        }
+      }
+    },
+    "Calcul": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compute"
+          }
+        }
+      }
+    },
+    "Calme les « s » qui piquent et les pics agressifs des médiums. À essayer à l'écoute : sur certains morceaux, c'est le style.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tames piercing “s” sounds and aggressive mid peaks. Try it while listening: on some tracks, that's the style."
+          }
+        }
+      }
+    },
+    "Ce format audio n'est pas pris en charge.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This audio format isn't supported."
+          }
+        }
+      }
+    },
+    "Ce que la compression a supprimé ne peut pas être récupéré à l'identique : Refine le recrée de façon plausible à partir de ce qui reste.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What compression removed can't be recovered exactly: Refine rebuilds it plausibly from what's left."
+          }
+        }
+      }
+    },
+    "Chaque réparation n'agit que là où le défaut est présent.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each repair only acts where the defect is present."
+          }
+        }
+      }
+    },
+    "Choisissez un morceau pour voir son spectre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a track to see its spectrum."
+          }
+        }
+      }
+    },
+    "Clarté rendue : +%@ de présence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clarity restored: +%@ presence"
+          }
+        }
+      }
+    },
+    "Classique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classic"
+          }
+        }
+      }
+    },
+    "Combler les trous du spectre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill the spectrum's holes"
+          }
+        }
+      }
+    },
+    "Commentaires": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feedback"
+          }
+        }
+      }
+    },
+    "Commentaires Refine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refine feedback"
+          }
+        }
+      }
+    },
+    "Comparaison : %@ restauré": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparison: %@ restored"
+          }
+        }
+      }
+    },
+    "Compression légère": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light compression"
+          }
+        }
+      }
+    },
+    "Corrige un son sourd, trop chargé en grave ou confus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrects a dull, bass-heavy or muddy sound."
+          }
+        }
+      }
+    },
+    "Coupure": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cutoff"
+          }
+        }
+      }
+    },
+    "Coupure %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cutoff %@"
+          }
+        }
+      }
+    },
+    "Coupure à %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cutoff at %@"
+          }
+        }
+      }
+    },
+    "Dose les corrections automatiques ci-dessous. « Équilibré » corrige ce que les mesures justifient, « Subtil » en fait environ moitié moins, « Intense » va plus loin sur l'équilibre, le punch et les sifflantes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scales the automatic corrections below. “Balanced” corrects what the measurements justify, “Subtle” does about half as much, “Intense” goes further on balance, punch and sibilance."
+          }
+        }
+      }
+    },
+    "Dureté des médiums apaisée sur %lld passages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harsh mids eased on %lld passages"
+          }
+        }
+      }
+    },
+    "Dureté des médiums apaisée sur 1 passage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harsh mids eased on 1 passage"
+          }
+        }
+      }
+    },
+    "Dynamique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dynamics"
+          }
+        }
+      }
+    },
+    "Débit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitrate"
+          }
+        }
+      }
+    },
+    "Détecté : %@. Ce sera corrigé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detected: %@. It will be corrected."
+          }
+        }
+      }
+    },
+    "Détecté : des crêtes écrêtées, elles seront redessinées.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detected: clipped peaks, they will be redrawn."
+          }
+        }
+      }
+    },
+    "Détecté : image resserrée au-dessus de %@, elle sera rouverte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detected: image narrowed above %@, it will be reopened."
+          }
+        }
+      }
+    },
+    "Détecté : master écrasé (crêtes à %@ du niveau moyen), sa dynamique sera rendue.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detected: squashed master (peaks %@ above the average level), its dynamics will be restored."
+          }
+        }
+      }
+    },
+    "Détecté : morceau faible (%lld LUFS), remonté vers %lld LUFS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detected: quiet track (%1$lld LUFS), raised towards %2$lld LUFS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Détecté : morceau faible (%1$lld LUFS), remonté vers %2$lld LUFS."
+          }
+        }
+      }
+    },
+    "Détectée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detected"
+          }
+        }
+      }
+    },
+    "En avant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forward"
+          }
+        }
+      }
+    },
+    "En retrait": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "Envoyer un commentaire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send feedback"
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
+    "Exporter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
+    "Faible · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet · %@"
+          }
+        }
+      }
+    },
+    "Faux lossless": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fake lossless"
+          }
+        }
+      }
+    },
+    "Fichier mono : le grave est déjà au centre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mono file: the bass is already centred."
+          }
+        }
+      }
+    },
+    "Fichier mono : rien à rouvrir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mono file: nothing to reopen."
+          }
+        }
+      }
+    },
+    "Format": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        }
+      }
+    },
+    "GPU (rapide)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU (fast)"
+          }
+        }
+      }
+    },
+    "Garde le spectre d'origine : seules les réparations, le mix et le master s'appliquent.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeps the original spectrum: only the repairs, mix and master stages apply."
+          }
+        }
+      }
+    },
+    "Glissez pour comparer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to compare"
+          }
+        }
+      }
+    },
+    "Grave allégé de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bass lightened by %@"
+          }
+        }
+      }
+    },
+    "Grave en mono": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mono bass"
+          }
+        }
+      }
+    },
+    "Grave renforcé de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bass reinforced by %@"
+          }
+        }
+      }
+    },
+    "Grave resserré en mono sous 120 Hz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bass tightened to mono below 120 Hz"
+          }
+        }
+      }
+    },
+    "IA Apollo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apollo AI"
+          }
+        }
+      }
+    },
+    "Icône de l'app": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App icon"
+          }
+        }
+      }
+    },
+    "Illisible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unreadable"
+          }
+        }
+      }
+    },
+    "Image stéréo rouverte au-dessus de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stereo image reopened above %@"
+          }
+        }
+      }
+    },
+    "Importer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        }
+      }
+    },
+    "Importer un fichier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import a file"
+          }
+        }
+      }
+    },
+    "Importez un fichier : Refine révèle ce que la compression a coupé, puis reconstruit les aigus et l'exporte en qualité CD.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import a file: Refine reveals what compression cut, then rebuilds the highs and exports it at CD quality."
+          }
+        }
+      }
+    },
+    "Impossible d'importer « %@ » : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't import “%1$@”: %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Impossible d'importer « %1$@ » : %2$@"
+          }
+        }
+      }
+    },
+    "Impossible de préparer l'écriture du fichier audio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't prepare writing the audio file."
+          }
+        }
+      }
+    },
+    "Inchangée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unchanged"
+          }
+        }
+      }
+    },
+    "Instantané : recrée les aigus en recopiant les harmoniques existantes, et comble les trous du spectre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant: rebuilds the highs by copying existing harmonics, and fills spectral holes."
+          }
+        }
+      }
+    },
+    "Intacte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intact"
+          }
+        }
+      }
+    },
+    "Intense": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intense"
+          }
+        }
+      }
+    },
+    "Intensité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensity"
+          }
+        }
+      }
+    },
+    "L'icône n'a pas pu être changée.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app icon couldn't be changed."
+          }
+        }
+      }
+    },
+    "L'original importé et la version restaurée seront effacés.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The imported original and the restored version will be deleted."
+          }
+        }
+      }
+    },
+    "La compression a supprimé tout ce qui dépasse %@ (source %@). Refine peut reconstruire ces aigus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compression removed everything above %1$@ (source %2$@). Refine can rebuild those highs."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "La compression a supprimé tout ce qui dépasse %1$@ (source %2$@). Refine peut reconstruire ces aigus."
+          }
+        }
+      }
+    },
+    "La conversion audio a échoué.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The audio conversion failed."
+          }
+        }
+      }
+    },
+    "La coupure à %@ est presque inaudible. La restauration aura un effet subtil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cutoff at %@ is almost inaudible. Restoration will have a subtle effect."
+          }
+        }
+      }
+    },
+    "La restauration a échoué : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoration failed: %@"
+          }
+        }
+      }
+    },
+    "La voix est repérée parce qu'elle est mixée au centre : les instruments placés sur les côtés bougent peu. Ce réglage est appliqué tel quel, quelle que soit l'intensité.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The voice is found because it's mixed at the centre: instruments placed on the sides barely move. This setting applies as is, whatever the intensity."
+          }
+        }
+      }
+    },
+    "Le modèle Apollo a renvoyé un résultat inattendu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Apollo model returned an unexpected result."
+          }
+        }
+      }
+    },
+    "Le modèle Apollo n'est pas inclus dans cette version de l'app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Apollo model isn't included in this version of the app."
+          }
+        }
+      }
+    },
+    "Le spectre de ce morceau est déjà complet : il n'y a rien à reconstruire.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This track's spectrum is already complete: there's nothing to rebuild."
+          }
+        }
+      }
+    },
+    "Le spectre s'étend jusqu'à %@ : ce fichier n'a jamais été compressé avec perte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The spectrum reaches %@: this file has never been lossily compressed."
+          }
+        }
+      }
+    },
+    "Lecture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playback"
+          }
+        }
+      }
+    },
+    "Lecture du morceau…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the track…"
+          }
+        }
+      }
+    },
+    "Lecture impossible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't play this file"
+          }
+        }
+      }
+    },
+    "Les crêtes sont limitées à −1 dBTP ; désactivé, ni le volume ni les crêtes ne sont touchés.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peaks are limited to −1 dBTP; disabled, neither level nor peaks are touched."
+          }
+        }
+      }
+    },
+    "Lossless authentique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentic lossless"
+          }
+        }
+      }
+    },
+    "Malgré son format sans perte, tout est coupé au-dessus de %@ : c'est une source %@ convertie.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despite its lossless format, everything above %1$@ is cut: it's a converted %2$@ source."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Malgré son format sans perte, tout est coupé au-dessus de %1$@ : c'est une source %2$@ convertie."
+          }
+        }
+      }
+    },
+    "Master": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Master"
+          }
+        }
+      }
+    },
+    "Mix": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mix"
+          }
+        }
+      }
+    },
+    "Modèle non inclus dans cette version.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model not included in this version."
+          }
+        }
+      }
+    },
+    "Mono": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mono"
+          }
+        }
+      }
+    },
+    "Moteur de restauration": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoration engine"
+          }
+        }
+      }
+    },
+    "Naturelle · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natural · %@"
+          }
+        }
+      }
+    },
+    "Nettoyer le pré-écho": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean up pre-echo"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Original": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        }
+      }
+    },
+    "Oups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oops"
+          }
+        }
+      }
+    },
+    "Partager l'original": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the original"
+          }
+        }
+      }
+    },
+    "Partager la version restaurée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the restored version"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        }
+      }
+    },
+    "Plus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        }
+      }
+    },
+    "Position": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position"
+          }
+        }
+      }
+    },
+    "Processeur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        }
+      }
+    },
+    "Punch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punch"
+          }
+        }
+      }
+    },
+    "Punch rendu à %lld attaques": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punch restored on %lld attacks"
+          }
+        }
+      }
+    },
+    "Punch rendu à 1 attaque": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punch restored on 1 attack"
+          }
+        }
+      }
+    },
+    "Ramène les aigus recréés au-delà de %@ à un niveau naturel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brings the highs recreated above %@ back to a natural level."
+          }
+        }
+      }
+    },
+    "Ramène les aigus recréés à un niveau naturel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brings the recreated highs back to a natural level."
+          }
+        }
+      }
+    },
+    "Reconstruction des aigus…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebuilding the highs…"
+          }
+        }
+      }
+    },
+    "Redessine les crêtes écrêtées.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redraws clipped peaks."
+          }
+        }
+      }
+    },
+    "Redonnez de l'air à vos MP3": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give your MP3s room to breathe"
+          }
+        }
+      }
+    },
+    "Refaire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redo"
+          }
+        }
+      }
+    },
+    "Refine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refine"
+          }
+        }
+      }
+    },
+    "Remonte un morceau trop faible.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raises a track that's too quiet."
+          }
+        }
+      }
+    },
+    "Rend sa dynamique à un master trop compressé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gives a squashed master its dynamics back."
+          }
+        }
+      }
+    },
+    "Renforcer les aigus recréés": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boost the rebuilt highs"
+          }
+        }
+      }
+    },
+    "Resserrée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Narrowed"
+          }
+        }
+      }
+    },
+    "Resserrée > %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Narrowed > %@"
+          }
+        }
+      }
+    },
+    "Restauration": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoration"
+          }
+        }
+      }
+    },
+    "Restauration %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoration %@"
+          }
+        }
+      }
+    },
+    "Restauration par l'IA…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring with AI…"
+          }
+        }
+      }
+    },
+    "Restauration…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring…"
+          }
+        }
+      }
+    },
+    "Restaurer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        }
+      }
+    },
+    "Restaurer en qualité CD": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore to CD quality"
+          }
+        }
+      }
+    },
+    "Restauré": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored"
+          }
+        }
+      }
+    },
+    "Retire le souffle que la compression étale juste avant les percussions.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes the breath compression smears just before percussion."
+          }
+        }
+      }
+    },
+    "Rien à corriger sur ce morceau.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to fix on this track."
+          }
+        }
+      }
+    },
+    "Rouvre l'image si l'encodeur l'a resserrée dans les aigus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopens the image if the encoder narrowed it in the highs."
+          }
+        }
+      }
+    },
+    "Rouvrir l'image stéréo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopen the stereo image"
+          }
+        }
+      }
+    },
+    "Réglages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Réglages de restauration": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoration settings"
+          }
+        }
+      }
+    },
+    "Réglages · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings · %@"
+          }
+        }
+      }
+    },
+    "Réparations": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repairs"
+          }
+        }
+      }
+    },
+    "Réparations, mix et master…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repairs, mix and master…"
+          }
+        }
+      }
+    },
+    "Réparer la saturation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repair clipping"
+          }
+        }
+      }
+    },
+    "Réseau de neurones entraîné à défaire la compression MP3 : corrige les artefacts sur tout le spectre et recrée les aigus. Plus lent, plus naturel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A neural network trained to undo MP3 compression: repairs artefacts across the whole spectrum and recreates the highs. Slower, more natural."
+          }
+        }
+      }
+    },
+    "Résolution": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolution"
+          }
+        }
+      }
+    },
+    "Sans perte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lossless"
+          }
+        }
+      }
+    },
+    "Sans reconstruction": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No reconstruction"
+          }
+        }
+      }
+    },
+    "Saturation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipping"
+          }
+        }
+      }
+    },
+    "Seuls les défauts détectés sont corrigés : un morceau déjà bien masterisé ressort tel quel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only detected defects are corrected: a well-mastered track comes out untouched."
+          }
+        }
+      }
+    },
+    "Source estimée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated source"
+          }
+        }
+      }
+    },
+    "Spectre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spectrum"
+          }
+        }
+      }
+    },
+    "Spectrogramme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spectrogram"
+          }
+        }
+      }
+    },
+    "Stéréo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stereo"
+          }
+        }
+      }
+    },
+    "Subtil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtle"
+          }
+        }
+      }
+    },
+    "Supprimer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Supprimer « %@ » ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%1$@”?"
+          }
+        }
+      }
+    },
+    "Titre ou artiste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title or artist"
+          }
+        }
+      }
+    },
+    "Tonalité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonality"
+          }
+        }
+      }
+    },
+    "Tout se passe sur l'iPhone : rien n'est envoyé en ligne.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything happens on the iPhone: nothing is sent online."
+          }
+        }
+      }
+    },
+    "Traitement du signal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signal processing"
+          }
+        }
+      }
+    },
+    "Un bug, une idée, un mot gentil — depuis le formulaire, une issue GitHub ou un e-mail.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bug, an idea, a kind word — from the form, a GitHub issue or an email."
+          }
+        }
+      }
+    },
+    "Voix": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocals"
+          }
+        }
+      }
+    },
+    "Voix avancée de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocals brought forward by %@"
+          }
+        }
+      }
+    },
+    "Voix reculée de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocals pushed back by %@"
+          }
+        }
+      }
+    },
+    "Volume abaissé de %@ pour laisser respirer les attaques": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level lowered by %@ to let the attacks breathe"
+          }
+        }
+      }
+    },
+    "Volume conservé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level kept."
+          }
+        }
+      }
+    },
+    "Volume et crêtes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level and peaks"
+          }
+        }
+      }
+    },
+    "Volume remonté de %@, vers %lld LUFS": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level raised by %1$@, towards %2$lld LUFS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Volume remonté de %1$@, vers %2$lld LUFS"
+          }
+        }
+      }
+    },
+    "Volumes égalisés pour une comparaison honnête.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levels matched for an honest comparison."
+          }
+        }
+      }
+    },
+    "aigus plus brillants que la moyenne": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "highs brighter than average"
+          }
+        }
+      }
+    },
+    "bas-médium chargé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "muddy low mids"
+          }
+        }
+      }
+    },
+    "brillante": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bright"
+          }
+        }
+      }
+    },
+    "chargée en grave": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bass-heavy"
+          }
+        }
+      }
+    },
+    "compressée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lossy"
+          }
+        }
+      }
+    },
+    "grave en excès": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "excess bass"
+          }
+        }
+      }
+    },
+    "grave en retrait": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bass sitting back"
+          }
+        }
+      }
+    },
+    "kHz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kHz"
+          }
+        }
+      }
+    },
+    "maigre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thin"
+          }
+        }
+      }
+    },
+    "son sourd (%@ de présence en moins qu'un master actuel)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dull sound (%@ less presence than a current master)"
+          }
+        }
+      }
+    },
+    "sourde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dull"
+          }
+        }
+      }
+    },
+    "spectre d'origine conservé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "original spectrum preserved"
+          }
+        }
+      }
+    },
+    "spectre étendu jusqu'à %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "spectrum extended to %@"
+          }
+        }
+      }
+    },
+    "À propos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        }
+      }
+    },
+    "À propos de moi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About me"
+          }
+        }
+      }
+    },
+    "Écoute": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening"
+          }
+        }
+      }
+    },
+    "Écoute Bluetooth : le casque recompresse le son. Comparez de préférence en filaire.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth listening: the headphones recompress the sound. Prefer wired for comparison."
+          }
+        }
+      }
+    },
+    "Écrasée · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squashed · %@"
+          }
+        }
+      }
+    },
+    "Équilibre tonal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonal balance"
+          }
+        }
+      }
+    },
+    "Équilibré": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced"
+          }
+        }
+      }
+    },
+    "Équilibrée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -3,7 +3,7 @@ import Foundation
 /// No reconstruction: the file goes straight to the repair, mix and master stages, after declipping if it's
 /// clipped. For files whose highs are intact, or to improve a track without touching its spectrum.
 struct EnhancementOnlyEngine: RestorationEngine {
-    static let name = "Sans reconstruction"
+    static let name = String(localized: "Sans reconstruction")
 
     func restore(_ job: RestorationJob) -> AsyncThrowingStream<RestorationEvent, any Error> {
         .detachedRestoration { try Self.run(job, events: $0) }

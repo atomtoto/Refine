@@ -6,8 +6,8 @@ enum AudioReaderError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unsupportedFormat: "Ce format audio n'est pas pris en charge."
-        case .conversionFailed(let error): error?.localizedDescription ?? "La conversion audio a échoué."
+        case .unsupportedFormat: String(localized: "Ce format audio n'est pas pris en charge.")
+        case .conversionFailed(let error): error?.localizedDescription ?? String(localized: "La conversion audio a échoué.")
         }
     }
 }

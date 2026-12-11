@@ -1,5 +1,8 @@
 # Refine
-Refine is an iOS app that enhances and restores music quality from your audio files. Made with SwiftUI ❤️
+
+*[English version](README.en.md)*
+
+Refine est une app iOS qui améliore et restaure la qualité de la musique de vos fichiers audio. Faite avec SwiftUI ❤️
 
 ## Ce que fait l'app
 
@@ -42,3 +45,5 @@ xcodebuild -project Refine.xcodeproj -scheme Refine -destination 'platform=iOS S
 L'icône est un document Icon Composer (`Refine/AppIcon.icon`) dont le fond est un vrai spectrogramme, généré par `Tools/IconSpectrogram`. L'ancienne icône reste proposée dans les Réglages de l'app (icône alternative `AppIconClassic`).
 
 Les aperçus du sélecteur d'icône sont les exports iOS 27 d'`AppIcon.icon` et d'`AppIconClassic.icon` : `ictool <document>.icon --export-image --platform iOS --rendition Default|Dark --width 360 --height 360 --scale 1 --design-generation 27` (`ictool` est dans `Icon Composer.app`). Les pages À propos et Commentaires viennent du paquet `Atom-Shared`, dont l'icône Refine reprend cet export.
+
+Les textes de l'app et du widget vivent dans deux String Catalogs (`Refine/Resources/Localizable.xcstrings`, `RefineWidgets/Localizable.xcstrings`) : le français est la langue source, l'anglais la traduction.

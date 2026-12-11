@@ -187,9 +187,15 @@ struct SpectrogramRevealView: View {
 
     private var accessibilityValue: String {
         var parts: [String] = []
-        if let cutoff { parts.append("Coupure à \(cutoff.kilohertz)") }
-        if let progress { parts.append("Restauration \(Int(progress * 100)) %") }
-        if canCompare { parts.append("Comparaison : \(Int((1 - split) * 100)) % restauré") }
+        if let cutoff { parts.append(String(localized: "Coupure à \(cutoff.kilohertz)")) }
+        if let progress {
+            let percent = progress.formatted(.percent.precision(.fractionLength(0)))
+            parts.append(String(localized: "Restauration \(percent)"))
+        }
+        if canCompare {
+            let restored = (1 - split).formatted(.percent.precision(.fractionLength(0)))
+            parts.append(String(localized: "Comparaison : \(restored) restauré"))
+        }
         return parts.joined(separator: ", ")
     }
 }

@@ -8,7 +8,7 @@ import Foundation
 /// for the bundled model) to the network, keeping the central frames of each block. The network's output is
 /// used as is: blending the original back in would bring its artefacts back too.
 struct ApolloRestorationEngine: RestorationEngine {
-    static let name = "IA Apollo"
+    static let name = String(localized: "IA Apollo")
     /// Frames of context recomputed on each side of a block (0.48 s). The network's time convolutions reach
     /// ±54 frames, but with weights that fade towards the edges; the end-to-end test bounds the difference.
     static let margin = 48

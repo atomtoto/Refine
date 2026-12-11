@@ -4,7 +4,7 @@ import Foundation
 /// bandwidth extension, followed by the shared finishing stages. Streams the file in blocks, so memory stays
 /// flat whatever the duration.
 struct DSPRestorationEngine: RestorationEngine {
-    static let name = "Traitement du signal"
+    static let name = String(localized: "Traitement du signal")
 
     func restore(_ job: RestorationJob) -> AsyncThrowingStream<RestorationEvent, any Error> {
         .detachedRestoration { try Self.run(job, events: $0) }

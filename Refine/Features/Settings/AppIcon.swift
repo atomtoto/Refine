@@ -18,8 +18,8 @@ enum AppIcon: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .spectrogram: "Spectrogramme"
-        case .classic: "Classique"
+        case .spectrogram: String(localized: "Spectrogramme")
+        case .classic: String(localized: "Classique")
         }
     }
 

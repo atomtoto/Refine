@@ -15,8 +15,19 @@ struct TrackDetailView: View {
     @State private var split = 0.5
     @State private var showingSettings = false
     @State private var confirmingDeletion = false
+    /// Decoded once per change: reading `track.analysis` in the body would decode its JSON on every pass.
+    @State private var analysis: AudioAnalysis?
+    @State private var restoredAnalysis: AudioAnalysis?
+    @State private var settings: RestorationSettings
 
     private var restoration: TrackProcessor.RestorationState? { processor.restorations[track.id] }
+
+    init(track: Track) {
+        self.track = track
+        _analysis = State(initialValue: track.analysis)
+        _restoredAnalysis = State(initialValue: track.restoredAnalysis)
+        _settings = State(initialValue: track.settings)
+    }
 
     var body: some View {
         ScrollView {
@@ -26,9 +37,9 @@ struct TrackDetailView: View {
                 if let failure = track.failureMessage {
                     ContentUnavailableView("Lecture impossible", systemImage: "exclamationmark.triangle", description: Text(failure))
                 } else {
-                    if let analysis = track.analysis {
+                    if let analysis {
                         VerdictCard(
-                            analysis: analysis, restoredAnalysis: track.restoredAnalysis,
+                            analysis: analysis, restoredAnalysis: restoredAnalysis,
                             restoredEngine: track.restoredEngine,
                             notes: track.restorationNotes?.components(separatedBy: "\n") ?? [])
                     }
@@ -43,7 +54,7 @@ struct TrackDetailView: View {
         .scrollEdgeEffectStyle(.soft, for: .all)
         .background { LivingBackground(colors: palette, level: player.level) }
         .safeAreaInset(edge: .bottom) {
-            if track.analysis != nil {
+            if analysis != nil {
                 PlayerDeck(player: player)
                     .frame(maxWidth: 720)
                     .padding(.horizontal)
@@ -54,8 +65,9 @@ struct TrackDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
         .sheet(isPresented: $showingSettings) {
-            RestoreSettingsView(settings: track.settings, analysis: track.analysis) { settings in
-                track.settings = settings
+            RestoreSettingsView(settings: settings, analysis: analysis) { newSettings in
+                track.settings = newSettings
+                settings = newSettings
                 processor.restore(track)
             }
             .presentationDetents([.medium, .large])
@@ -73,7 +85,9 @@ struct TrackDetailView: View {
             palette = await ArtworkPalette.colors(from: track.artworkData)
                 ?? ArtworkPalette.vinyl(hue: VinylView.hue(for: track.id))
         }
-        .task(id: MediaKey(analysis: track.analysisData, restoredAt: track.restoredAt)) {
+        .task(id: MediaKey(
+            analysis: track.analysisData, restoredAnalysis: track.restoredAnalysisData,
+            settings: track.settingsData, restoredAt: track.restoredAt)) {
             await loadMedia()
         }
         .onDisappear { player.stop() }
@@ -92,10 +106,10 @@ struct TrackDetailView: View {
                 Text(track.title)
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
-                Text(track.artist ?? "Artiste inconnu")
+                Text(track.artist ?? String(localized: "Artiste inconnu"))
                     .font(.body)
                     .foregroundStyle(.secondary)
-                if let analysis = track.analysis {
+                if let analysis {
                     Text("\(analysis.formatSummary) · \(analysis.duration.playbackTime)")
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(.tertiary)
@@ -122,7 +136,7 @@ struct TrackDetailView: View {
                 restored: restoredSpectrogram,
                 preview: restoration?.preview?.cgImage,
                 progress: restoration.map { $0.stage == .engine ? $0.previewCoverage : 1 },
-                cutoff: track.analysis?.cutoffFrequency,
+                cutoff: analysis?.cutoffFrequency,
                 playhead: player.duration > 0 && (player.isPlaying || player.currentTime > 0)
                     ? player.currentTime / player.duration : nil,
                 split: $split)
@@ -146,7 +160,7 @@ struct TrackDetailView: View {
             }
             .padding(20)
             .glassEffect(.regular, in: .rect(cornerRadius: 28))
-        } else if track.analysis != nil {
+        } else if analysis != nil {
             GlassEffectContainer {
                 if let restoredURL = track.restoredURL {
                     HStack(spacing: 12) {
@@ -166,7 +180,9 @@ struct TrackDetailView: View {
                             processor.restore(track)
                         } label: {
                             Label(
-                                track.settings.engine.rebuildsHighs ? "Restaurer en qualité CD" : "Améliorer le son",
+                                settings.engine.rebuildsHighs
+                                    ? String(localized: "Restaurer en qualité CD")
+                                    : String(localized: "Améliorer le son"),
                                 systemImage: "wand.and.sparkles")
                                 .frame(maxWidth: .infinity)
                         }
@@ -176,7 +192,7 @@ struct TrackDetailView: View {
                         Button {
                             showingSettings = true
                         } label: {
-                            Label("Réglages · \(track.settings.engine.title)", systemImage: track.settings.engine.systemImage)
+                            Label("Réglages · \(settings.engine.title)", systemImage: settings.engine.systemImage)
                         }
                         .buttonStyle(.glass)
                     }
@@ -212,13 +228,18 @@ struct TrackDetailView: View {
 
     private struct MediaKey: Hashable {
         var analysis: Data?
+        var restoredAnalysis: Data?
+        var settings: Data?
         var restoredAt: Date?
     }
 
     private func loadMedia() async {
+        analysis = track.analysis
+        restoredAnalysis = track.isRestored ? track.restoredAnalysis : nil
+        settings = track.settings
         originalSpectrogram = UIImage(contentsOfFile: track.originalSpectrogramURL.path(percentEncoded: false))
         restoredSpectrogram = track.isRestored ? UIImage(contentsOfFile: track.restoredSpectrogramURL.path(percentEncoded: false)) : nil
-        guard track.analysis != nil else { return }
+        guard let analysis else { return }
         let wasPlaying = player.isPlaying
         let position = player.currentTime
         do {
@@ -228,8 +249,8 @@ struct TrackDetailView: View {
         }
         player.setNowPlaying(title: track.title, artist: track.artist, artwork: nowPlayingArtwork)
         player.matchLoudness(
-            original: track.analysis?.loudness?.integrated,
-            restored: track.isRestored ? track.restoredAnalysis?.loudness?.integrated : nil)
+            original: analysis.loudness?.integrated,
+            restored: restoredAnalysis?.loudness?.integrated)
         if track.isRestored { player.source = .restored }
         player.seek(to: position)
         if wasPlaying { player.play() }
@@ -252,10 +273,10 @@ struct ArtworkView: View {
 private extension TrackProcessor.RestorationState {
     var title: String {
         switch (stage, engine) {
-        case (.finishing, _): "Réparations, mix et master…"
-        case (.engine, .apollo): "Restauration par l'IA…"
-        case (.engine, .signal): "Reconstruction des aigus…"
-        case (.engine, .enhancementsOnly): "Lecture du morceau…"
+        case (.finishing, _): String(localized: "Réparations, mix et master…")
+        case (.engine, .apollo): String(localized: "Restauration par l'IA…")
+        case (.engine, .signal): String(localized: "Reconstruction des aigus…")
+        case (.engine, .enhancementsOnly): String(localized: "Lecture du morceau…")
         }
     }
 

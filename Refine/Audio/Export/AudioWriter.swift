@@ -3,7 +3,7 @@ import AVFoundation
 enum AudioWriterError: LocalizedError {
     case bufferAllocationFailed
 
-    var errorDescription: String? { "Impossible de préparer l'écriture du fichier audio." }
+    var errorDescription: String? { String(localized: "Impossible de préparer l'écriture du fichier audio.") }
 }
 
 /// Writes 16-bit / 44.1 kHz stereo — the Red Book CD format — as WAV or Apple Lossless, or encodes it to

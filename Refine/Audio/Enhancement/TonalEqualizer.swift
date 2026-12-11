@@ -52,14 +52,16 @@ struct TonalEqualizer {
         let presence = gain(at: 4_000)
         if abs(presence) >= 0.5 {
             notes.append(presence > 0
-                ? "Clarté rendue : +\(presence.decibels) de présence"
-                : "Aigus adoucis de \((-presence).decibels)")
+                ? String(localized: "Clarté rendue : +\(presence.decibels) de présence")
+                : String(localized: "Aigus adoucis de \((-presence).decibels)"))
         }
         if abs(bass) >= 0.5 {
-            notes.append(bass > 0 ? "Grave renforcé de \(bass.decibels)" : "Grave allégé de \((-bass).decibels)")
+            notes.append(bass > 0
+                ? String(localized: "Grave renforcé de \(bass.decibels)")
+                : String(localized: "Grave allégé de \((-bass).decibels)"))
         }
         if mud <= -0.5 {
-            notes.append("Bas-médium désengorgé de \((-mud).decibels)")
+            notes.append(String(localized: "Bas-médium désengorgé de \((-mud).decibels)"))
         }
         return notes
     }

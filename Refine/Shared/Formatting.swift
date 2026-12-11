@@ -30,10 +30,10 @@ extension AudioAnalysis {
 extension AudioAnalysis.Verdict {
     var title: String {
         switch self {
-        case .authenticLossless: "Lossless authentique"
-        case .fakeLossless: "Faux lossless"
-        case .transparentLossy: "Compression légère"
-        case .lossy: "Aigus perdus"
+        case .authenticLossless: String(localized: "Lossless authentique")
+        case .fakeLossless: String(localized: "Faux lossless")
+        case .transparentLossy: String(localized: "Compression légère")
+        case .lossy: String(localized: "Aigus perdus")
         }
     }
 

@@ -14,7 +14,7 @@ struct TrackRow: View {
                 Text(track.title)
                     .font(.headline)
                     .lineLimit(1)
-                Text(track.artist ?? "Artiste inconnu")
+                Text(track.artist ?? String(localized: "Artiste inconnu"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

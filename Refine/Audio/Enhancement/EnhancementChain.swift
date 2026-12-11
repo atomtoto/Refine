@@ -140,25 +140,30 @@ final class EnhancementChain {
     var notes: [String] {
         var notes: [String] = []
         if let air, air.averageBoost >= 0.5 {
-            notes.append("Aigus reconstruits renforcés de \(Int(air.averageBoost.rounded())) dB")
+            notes.append(String(localized: "Aigus reconstruits renforcés de \(Int(air.averageBoost.rounded())) dB"))
         }
         if let start = widener?.profile.collapseFrequency {
-            notes.append("Image stéréo rouverte au-dessus de \(start.kilohertz)")
+            notes.append(String(localized: "Image stéréo rouverte au-dessus de \(start.kilohertz)"))
         }
         let attacks = transients.map(\.cleanedAttacks).max() ?? 0
-        if attacks > 0 {
-            notes.append("\(attacks) attaque\(attacks > 1 ? "s" : "") débarrassée\(attacks > 1 ? "s" : "") du pré-écho")
+        if attacks == 1 {
+            notes.append(String(localized: "1 attaque débarrassée du pré-écho"))
+        } else if attacks > 1 {
+            notes.append(String(localized: "\(attacks) attaques débarrassées du pré-écho"))
         }
         notes += tonal?.notes ?? []
         notes += mix?.notes ?? []
-        if let punch, punch.attacks > 0 {
-            notes.append("Punch rendu à \(punch.attacks) attaque\(punch.attacks > 1 ? "s" : "")")
+        if let punch, punch.attacks == 1 {
+            notes.append(String(localized: "Punch rendu à 1 attaque"))
+        } else if let punch, punch.attacks > 1 {
+            notes.append(String(localized: "Punch rendu à \(punch.attacks) attaques"))
         }
         let volume = 20 * log10(Double(gain))
         if volume >= 0.5 {
-            notes.append("Volume remonté de \(volume.decibels), vers \(Int(LoudnessProfile.targetLoudness)) LUFS")
+            notes.append(String(
+                localized: "Volume remonté de \(volume.decibels), vers \(Int(LoudnessProfile.targetLoudness)) LUFS"))
         } else if volume <= -0.5 {
-            notes.append("Volume abaissé de \((-volume).decibels) pour laisser respirer les attaques")
+            notes.append(String(localized: "Volume abaissé de \((-volume).decibels) pour laisser respirer les attaques"))
         }
         return notes
     }

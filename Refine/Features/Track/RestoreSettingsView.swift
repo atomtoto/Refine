@@ -17,14 +17,18 @@ struct RestoreSettingsView: View {
                 masterSection
                 exportSection
             }
-            .navigationTitle(settings.engine.rebuildsHighs ? "Restauration" : "Amélioration")
+            .navigationTitle(settings.engine.rebuildsHighs
+                ? String(localized: "Restauration") : String(localized: "Amélioration"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annuler", systemImage: "xmark", role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(settings.engine.rebuildsHighs ? "Restaurer" : "Améliorer", systemImage: "wand.and.sparkles", role: .confirm) {
+                    Button(
+                        settings.engine.rebuildsHighs
+                            ? String(localized: "Restaurer") : String(localized: "Améliorer"),
+                        systemImage: "wand.and.sparkles", role: .confirm) {
                         onRestore(settings)
                         dismiss()
                     }
@@ -62,7 +66,7 @@ struct RestoreSettingsView: View {
                 setting("Renforcer les aigus recréés", detail: boostDetail, systemImage: "arrow.up.and.down.text.horizontal",
                         isOn: $settings.extendBandwidth)
             case .signal:
-                setting("Combler les trous du spectre", detail: "Adoucit le son « métallique » des MP3 à bas débit.",
+                setting("Combler les trous du spectre", detail: String(localized: "Adoucit le son « métallique » des MP3 à bas débit."),
                         systemImage: "square.grid.3x3.bottomright.filled", isOn: $settings.fillSpectralHoles)
             case .enhancementsOnly:
                 EmptyView()
@@ -123,7 +127,7 @@ struct RestoreSettingsView: View {
             }
             .accessibilityValue(vocalLevelText)
             setting("Adoucir sifflantes et duretés",
-                    detail: "Calme les « s » qui piquent et les pics agressifs des médiums. À essayer à l'écoute : sur certains morceaux, c'est le style.",
+                    detail: String(localized: "Calme les « s » qui piquent et les pics agressifs des médiums. À essayer à l'écoute : sur certains morceaux, c'est le style."),
                     systemImage: "wind", isOn: $settings.tameSibilance)
             setting("Grave en mono", detail: monoBassDetail, systemImage: "circle.and.line.horizontal",
                     isOn: $settings.tightenBass)
@@ -161,7 +165,7 @@ struct RestoreSettingsView: View {
         }
     }
 
-    private func setting(_ title: String, detail: String, systemImage: String, isOn: Binding<Bool>) -> some View {
+    private func setting(_ title: LocalizedStringKey, detail: String, systemImage: String, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
             Label {
                 Text(title)
@@ -174,99 +178,110 @@ struct RestoreSettingsView: View {
 
     // MARK: - Details: what was detected on this track
 
-    private static let nothingToDo = "Rien à corriger sur ce morceau."
+    private static let nothingToDo = String(localized: "Rien à corriger sur ce morceau.")
 
     private var highsFooter: String {
         var parts: [String] = []
         switch settings.engine {
         case .apollo:
-            parts.append("Apollo, par Kai Li et Yi Luo (Université Tsinghua, Tencent AI Lab), sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). [Code source et article](https://github.com/JusperLee/Apollo).")
+            parts.append(String(localized: "Apollo, par Kai Li et Yi Luo (Université Tsinghua, Tencent AI Lab), sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). [Code source et article](https://github.com/JusperLee/Apollo)."))
         case .signal, .enhancementsOnly:
             break
         }
         if settings.engine.rebuildsHighs {
             if analysis?.hasMissingHighs == false {
-                parts.append("Le spectre de ce morceau est déjà complet : il n'y a rien à reconstruire.")
+                parts.append(String(localized: "Le spectre de ce morceau est déjà complet : il n'y a rien à reconstruire."))
             } else {
-                parts.append("Ce que la compression a supprimé ne peut pas être récupéré à l'identique : Refine le recrée de façon plausible à partir de ce qui reste.")
+                parts.append(String(localized: "Ce que la compression a supprimé ne peut pas être récupéré à l'identique : Refine le recrée de façon plausible à partir de ce qui reste."))
             }
         }
-        parts.append("Tout se passe sur l'iPhone : rien n'est envoyé en ligne.")
+        parts.append(String(localized: "Tout se passe sur l'iPhone : rien n'est envoyé en ligne."))
         return parts.joined(separator: " ")
     }
 
     private var boostDetail: String {
-        guard let analysis else { return "Ramène les aigus recréés à un niveau naturel." }
+        guard let analysis else { return String(localized: "Ramène les aigus recréés à un niveau naturel.") }
         guard analysis.hasMissingHighs else { return Self.nothingToDo }
-        return "Ramène les aigus recréés au-delà de \(analysis.cutoffFrequency.kilohertz) à un niveau naturel."
+        return String(localized: "Ramène les aigus recréés au-delà de \(analysis.cutoffFrequency.kilohertz) à un niveau naturel.")
     }
 
     private var declipDetail: String {
-        guard let analysis else { return "Redessine les crêtes écrêtées." }
-        return analysis.isClipped ? "Détecté : des crêtes écrêtées, elles seront redessinées." : Self.nothingToDo
+        guard let analysis else { return String(localized: "Redessine les crêtes écrêtées.") }
+        return analysis.isClipped
+            ? String(localized: "Détecté : des crêtes écrêtées, elles seront redessinées.") : Self.nothingToDo
     }
 
     private var preEchoDetail: String {
         if analysis?.verdict == .authenticLossless { return Self.nothingToDo }
-        return "Retire le souffle que la compression étale juste avant les percussions."
+        return String(localized: "Retire le souffle que la compression étale juste avant les percussions.")
     }
 
     private var stereoDetail: String {
-        guard let stereo = analysis?.stereo else { return "Rouvre l'image si l'encodeur l'a resserrée dans les aigus." }
+        guard let stereo = analysis?.stereo else {
+            return String(localized: "Rouvre l'image si l'encodeur l'a resserrée dans les aigus.")
+        }
         switch stereo.kind {
         case .collapsed:
-            return "Détecté : image resserrée au-dessus de \(stereo.collapseFrequency?.kilohertz ?? "6 kHz"), elle sera rouverte."
+            return String(localized: "Détecté : image resserrée au-dessus de \(stereo.collapseFrequency?.kilohertz ?? "6 kHz"), elle sera rouverte.")
         case .intact:
             return Self.nothingToDo
         case .mono:
-            return "Fichier mono : rien à rouvrir."
+            return String(localized: "Fichier mono : rien à rouvrir.")
         }
     }
 
     private var monoBassDetail: String {
-        if analysis?.stereo?.kind == .mono { return "Fichier mono : le grave est déjà au centre." }
-        return "Basse et grosse caisse au centre sous 120 Hz, pour un grave plus net. S'applique à tous les morceaux stéréo."
+        if analysis?.stereo?.kind == .mono {
+            return String(localized: "Fichier mono : le grave est déjà au centre.")
+        }
+        return String(localized: "Basse et grosse caisse au centre sous 120 Hz, pour un grave plus net. S'applique à tous les morceaux stéréo.")
     }
 
     private var vocalLevelText: String {
         settings.vocalLevel == 0
-            ? "Inchangée"
+            ? String(localized: "Inchangée")
             : "\(settings.vocalLevel > 0 ? "+" : "−")\(abs(settings.vocalLevel).decibels)"
     }
 
     private var toneDetail: String {
-        guard let tonal = analysis?.tonal else { return "Corrige un son sourd, trop chargé en grave ou confus." }
+        guard let tonal = analysis?.tonal else {
+            return String(localized: "Corrige un son sourd, trop chargé en grave ou confus.")
+        }
         let issues = tonal.issues.map { issue in
             switch issue {
-            case .dull: "son sourd (\((-tonal.presenceOffset).decibels) de présence en moins qu'un master actuel)"
-            case .bright: "aigus plus brillants que la moyenne"
-            case .heavyBass: "grave en excès"
-            case .thinBass: "grave en retrait"
-            case .muddy: "bas-médium chargé"
+            case .dull:
+                String(localized: "son sourd (\((-tonal.presenceOffset).decibels) de présence en moins qu'un master actuel)")
+            case .bright: String(localized: "aigus plus brillants que la moyenne")
+            case .heavyBass: String(localized: "grave en excès")
+            case .thinBass: String(localized: "grave en retrait")
+            case .muddy: String(localized: "bas-médium chargé")
             }
         }
-        guard let last = issues.last else { return Self.nothingToDo }
-        let list = issues.count == 1 ? last : issues.dropLast().joined(separator: ", ") + " et " + last
-        return "Détecté : \(list). Ce sera corrigé."
+        guard !issues.isEmpty else { return Self.nothingToDo }
+        return String(localized: "Détecté : \(ListFormatter.localizedString(byJoining: issues)). Ce sera corrigé.")
     }
 
     private var punchDetail: String {
-        guard let loudness = analysis?.loudness else { return "Rend sa dynamique à un master trop compressé." }
+        guard let loudness = analysis?.loudness else {
+            return String(localized: "Rend sa dynamique à un master trop compressé.")
+        }
         return loudness.kind == .squashed
-            ? "Détecté : master écrasé (crêtes à \(loudness.crest.decibels) du niveau moyen), sa dynamique sera rendue."
+            ? String(localized: "Détecté : master écrasé (crêtes à \(loudness.crest.decibels) du niveau moyen), sa dynamique sera rendue.")
             : Self.nothingToDo
     }
 
     private var loudnessDetail: String {
-        let peaks = "Les crêtes sont limitées à −1 dBTP ; désactivé, ni le volume ni les crêtes ne sont touchés."
-        guard let loudness = analysis?.loudness else { return "Remonte un morceau trop faible. " + peaks }
+        let peaks = String(localized: "Les crêtes sont limitées à −1 dBTP ; désactivé, ni le volume ni les crêtes ne sont touchés.")
+        guard let loudness = analysis?.loudness else {
+            return String(localized: "Remonte un morceau trop faible.") + " " + peaks
+        }
         switch loudness.kind {
         case .weak:
-            return "Détecté : morceau faible (\(Int(loudness.integrated.rounded())) LUFS), remonté vers \(Int(LoudnessProfile.targetLoudness)) LUFS. " + peaks
+            return String(localized: "Détecté : morceau faible (\(Int(loudness.integrated.rounded())) LUFS), remonté vers \(Int(LoudnessProfile.targetLoudness)) LUFS.") + " " + peaks
         case .squashed where settings.restorePunch:
-            return "Baissé un peu pour laisser place au punch. " + peaks
+            return String(localized: "Baissé un peu pour laisser place au punch.") + " " + peaks
         case .squashed, .natural:
-            return "Volume conservé. " + peaks
+            return String(localized: "Volume conservé.") + " " + peaks
         }
     }
 }
@@ -275,10 +290,10 @@ extension RestorationSettings.Engine {
     var detail: String {
         switch self {
         case .apollo: isAvailable
-            ? "Réseau de neurones entraîné à défaire la compression MP3 : corrige les artefacts sur tout le spectre et recrée les aigus. Plus lent, plus naturel."
-            : "Modèle non inclus dans cette version."
-        case .signal: "Instantané : recrée les aigus en recopiant les harmoniques existantes, et comble les trous du spectre."
-        case .enhancementsOnly: "Garde le spectre d'origine : seules les réparations, le mix et le master s'appliquent."
+            ? String(localized: "Réseau de neurones entraîné à défaire la compression MP3 : corrige les artefacts sur tout le spectre et recrée les aigus. Plus lent, plus naturel.")
+            : String(localized: "Modèle non inclus dans cette version.")
+        case .signal: String(localized: "Instantané : recrée les aigus en recopiant les harmoniques existantes, et comble les trous du spectre.")
+        case .enhancementsOnly: String(localized: "Garde le spectre d'origine : seules les réparations, le mix et le master s'appliquent.")
         }
     }
 

@@ -96,17 +96,21 @@ final class MixEnhancer {
         var notes: [String] = []
         if abs(options.vocalLevel) >= 0.5 {
             notes.append(options.vocalLevel > 0
-                ? "Voix avancée de \(options.vocalLevel.decibels)"
-                : "Voix reculée de \((-options.vocalLevel).decibels)")
+                ? String(localized: "Voix avancée de \(options.vocalLevel.decibels)")
+                : String(localized: "Voix reculée de \((-options.vocalLevel).decibels)"))
         }
-        if sibilance.events > 0 {
-            notes.append("\(sibilance.events) sifflante\(sibilance.events > 1 ? "s" : "") adoucie\(sibilance.events > 1 ? "s" : "")")
+        if sibilance.events == 1 {
+            notes.append(String(localized: "1 sifflante adoucie"))
+        } else if sibilance.events > 1 {
+            notes.append(String(localized: "\(sibilance.events) sifflantes adoucies"))
         }
-        if harshness.events > 0 {
-            notes.append("Dureté des médiums apaisée sur \(harshness.events) passage\(harshness.events > 1 ? "s" : "")")
+        if harshness.events == 1 {
+            notes.append(String(localized: "Dureté des médiums apaisée sur 1 passage"))
+        } else if harshness.events > 1 {
+            notes.append(String(localized: "Dureté des médiums apaisée sur \(harshness.events) passages"))
         }
         if options.tightenBass, isStereo {
-            notes.append("Grave resserré en mono sous 120 Hz")
+            notes.append(String(localized: "Grave resserré en mono sous 120 Hz"))
         }
         return notes
     }

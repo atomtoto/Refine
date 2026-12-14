@@ -107,12 +107,20 @@ final class ApolloModel: SpectralModel {
                     for c in 0..<columns { result[r * columns + c] = source[r * rowStride + c * columnStride] }
                 }
             }
+#if arch(arm64)
+        // `Float16` and its conversion to `Float` don't exist on Intel Macs, where this falls back below.
         case .float16:
             array.withUnsafeBufferPointer(ofType: Float16.self) { source in
                 for r in 0..<rows {
-                    for c in 0..<columns { result[r * columns + c] = Float(source[r * rowStride + c * columnStride]) }
+                    let rowStart = r * rowStride
+                    let destination = r * columns
+                    for c in 0..<columns {
+                        let index = rowStart + c * columnStride
+                        result[destination + c] = Float(source[index])
+                    }
                 }
             }
+#endif
         default:
             for r in 0..<rows {
                 for c in 0..<columns { result[r * columns + c] = array[[r, c] as [NSNumber]].floatValue }

@@ -6,7 +6,7 @@
 	     what the system provides, so no documentation is required. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<!-- Refine opens the audio files it is asked to read (`ApplicationDelegate.swift`). -->
+	<!-- Refine opens the audio files it is asked to read, through `LibraryView`'s `onOpenURL`. -->
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

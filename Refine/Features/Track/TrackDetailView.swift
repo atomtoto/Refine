@@ -9,12 +9,13 @@ struct TrackDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var player = ABPlayer()
-    @State private var originalSpectrogram: UIImage?
-    @State private var restoredSpectrogram: UIImage?
+    @State private var originalSpectrogram: PlatformImage?
+    @State private var restoredSpectrogram: PlatformImage?
     @State private var palette = ArtworkPalette.fallback
     @State private var split = 0.5
     @State private var showingSettings = false
     @State private var confirmingDeletion = false
+    @State private var exporting: ExportedFile?
     /// Decoded once per change: reading `track.analysis` in the body would decode its JSON on every pass.
     @State private var analysis: AudioAnalysis?
     @State private var restoredAnalysis: AudioAnalysis?
@@ -51,6 +52,7 @@ struct TrackDetailView: View {
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity)
         }
+        .scrollEdgeEffectStyle(.soft, for: .all)
         .background { LivingBackground(colors: palette, level: player.level) }
         .safeAreaInset(edge: .bottom) {
             PlayerDeck(player: player)
@@ -60,7 +62,7 @@ struct TrackDetailView: View {
                 .platformBottomBarInset()
         }
         .navigationTitle(track.title)
-        .platformTitleDisplayMode(.inline)
+        .platformInlineTitle()
         .toolbar { toolbarContent }
         .sheet(isPresented: $showingSettings) {
             RestoreSettingsView(settings: settings, analysis: analysis) { newSettings in
@@ -90,6 +92,7 @@ struct TrackDetailView: View {
         }
         .onDisappear { player.stop() }
         .platformSensoryFeedback(.success, trigger: track.restoredAt)
+        .platformExportPanel($exporting)
     }
 
     // MARK: - Sections
@@ -162,7 +165,7 @@ struct TrackDetailView: View {
             GlassEffectContainer {
                 if let restoredURL = track.restoredURL {
                     HStack(spacing: 12) {
-                        ExportFile(item: restoredURL) {
+                        ExportFile(item: restoredURL, exporting: $exporting) {
                             Label("Exporter", systemImage: "square.and.arrow.up")
                                 .frame(maxWidth: .infinity)
                         }
@@ -205,7 +208,7 @@ struct TrackDetailView: View {
             Menu("Plus", systemImage: "ellipsis") {
                 Button("Réglages de restauration", systemImage: "slider.horizontal.3") { showingSettings = true }
                     .disabled(track.analysis == nil || restoration != nil)
-                ExportFile(item: track.originalURL) {
+                ExportFile(item: track.originalURL, exporting: $exporting) {
                     Label("Partager l'original", systemImage: "doc.on.doc")
                 }
                 Divider()
@@ -217,11 +220,11 @@ struct TrackDetailView: View {
     // MARK: - Loading
 
     /// The artwork, or the track's vinyl, for the lock screen and Control Center.
-    private var nowPlayingArtwork: UIImage? {
-        if let data = track.artworkData, let image = UIImage(data: data) { return image }
+    private var nowPlayingArtwork: PlatformImage? {
+        if let data = track.artworkData, let image = PlatformImage(data: data) { return image }
         let renderer = ImageRenderer(content: VinylView(hue: VinylView.hue(for: track.id)).frame(width: 600, height: 600))
         renderer.scale = 1
-        return renderer.image
+        return renderer.platformImage
     }
 
     private struct MediaKey: Hashable {
@@ -235,8 +238,8 @@ struct TrackDetailView: View {
         analysis = track.analysis
         restoredAnalysis = track.isRestored ? track.restoredAnalysis : nil
         settings = track.settings
-        originalSpectrogram = UIImage(contentsOfFile: track.originalSpectrogramURL.path(percentEncoded: false))
-        restoredSpectrogram = track.isRestored ? UIImage(contentsOfFile: track.restoredSpectrogramURL.path(percentEncoded: false)) : nil
+        originalSpectrogram = PlatformImage(contentsOfFile: track.originalSpectrogramURL.path(percentEncoded: false))
+        restoredSpectrogram = track.isRestored ? PlatformImage(contentsOfFile: track.restoredSpectrogramURL.path(percentEncoded: false)) : nil
         // The deck plays every track, analyzed or not; the analysis only decides what else the page shows.
         let wasPlaying = player.isPlaying
         let position = player.currentTime
@@ -263,7 +266,7 @@ struct ArtworkView: View {
     var spinning = false
 
     var body: some View {
-        VinylView(hue: VinylView.hue(for: seed), artwork: data.flatMap(UIImage.init(data:)), spinning: spinning)
+        VinylView(hue: VinylView.hue(for: seed), artwork: data.flatMap(PlatformImage.init(data:)), spinning: spinning)
             .accessibilityHidden(true)
     }
 }

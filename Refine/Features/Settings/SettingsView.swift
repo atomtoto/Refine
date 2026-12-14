@@ -94,7 +94,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Réglages")
-            .platformTitleDisplayMode(.inline)
+            .platformInlineTitle()
             // A Mac Settings window is closed from the menu bar; the sheet needs its own way out.
             .toolbar {
                 #if os(iOS)

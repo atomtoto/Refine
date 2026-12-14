@@ -5,7 +5,7 @@ import SwiftUI
 /// light on a real disc.
 struct VinylView: View {
     var hue: Double
-    var artwork: UIImage?
+    var artwork: PlatformImage?
     var spinning = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -138,7 +138,7 @@ extension VinylView {
     let renderer = ImageRenderer(content: LinearGradient(
         colors: [.orange, .pink, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing)
         .frame(width: 300, height: 300))
-    let cover = renderer.image
+    let cover = renderer.platformImage
     HStack {
         VinylView(hue: 0.08, spinning: true)
         VinylView(hue: 0.08, artwork: cover, spinning: true)

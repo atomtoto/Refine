@@ -1,56 +1,72 @@
 import SwiftUI
 #if os(macOS)
-import AppKit
 import UniformTypeIdentifiers
 #endif
+
+/// The file the Mac's save panel shows: set by an `ExportFile` button, read by `platformExportPanel`.
+struct ExportedFile: Identifiable {
+    let id = UUID()
+    var url: URL
+
+    #if os(macOS)
+    var contentType: UTType { UTType(filenameExtension: url.pathExtension) ?? .audio }
+    /// The panel adds the extension itself, so the name offered is the one without it.
+    var name: String { url.deletingPathExtension().lastPathComponent }
+    #endif
+}
 
 /// One way to get a file out of Refine on every platform.
 ///
 /// iOS offers the share sheet, where "Save to Files" sits next to AirDrop and the rest. The Mac has no share sheet
-/// for a plain file: the same gesture is the native save panel.
+/// for a plain file: the same gesture is the native save panel. The button only says which file to save, and
+/// `platformExportPanel` presents the panel: these buttons sit in menus, whose views disappear as they close.
 struct ExportFile<Label: View>: View {
     /// The restored version, or the song as it was imported.
     var item: URL
+    @Binding var exporting: ExportedFile?
     @ViewBuilder var label: Label
 
-    #if os(macOS)
-    @State private var presenting = false
-
     var body: some View {
-        Button { save() } label: { label }
-    }
-
-    /// The save panel takes the file as it is, under the name it already has.
-    /// A window is said to be presented when the panel is running, so the button is inert while it is up.
-    private func save() {
-        guard !presenting else { return }
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = item.lastPathComponent
-        panel.allowedContentTypes = [UTType(filenameExtension: item.pathExtension) ?? .audio]
-        panel.canCreateDirectories = true
-        presenting = true
-        panel.begin { response in
-            presenting = false
-            guard response == .OK, let destination = panel.url else { return }
-            Self.copy(item, to: destination)
-        }
-    }
-
-    private static func copy(_ source: URL, to destination: URL) {
-        let scoped = source.startAccessingSecurityScopedResource()
-        defer { if scoped { source.stopAccessingSecurityScopedResource() } }
-        do {
-            if FileManager.default.fileExists(atPath: destination.path(percentEncoded: false)) {
-                try FileManager.default.removeItem(at: destination)
-            }
-            try FileManager.default.copyItem(at: source, to: destination)
-        } catch {
-            NSAlert(error: error).runModal()
-        }
-    }
-    #else
-    var body: some View {
+        #if os(macOS)
+        Button { exporting = ExportedFile(url: item) } label: { label }
+        #else
         ShareLink(item: item) { label }
+        #endif
     }
-    #endif
 }
+
+extension View {
+    /// The Mac's save panel, on a view that stays put while the menu the export started from closes.
+    @ViewBuilder func platformExportPanel(_ file: Binding<ExportedFile?>) -> some View {
+        #if os(macOS)
+        modifier(ExportPanel(file: file))
+        #else
+        self
+        #endif
+    }
+}
+
+#if os(macOS)
+private struct ExportPanel: ViewModifier {
+    @Binding var file: ExportedFile?
+    @State private var failure: String?
+
+    func body(content: Content) -> some View {
+        content
+            .fileExporter(
+                isPresented: Binding(get: { file != nil }, set: { if !$0 { file = nil } }),
+                item: file?.url,
+                contentTypes: [file?.contentType ?? .audio],
+                defaultFilename: file?.name
+            ) { result in
+                if case .failure(let error) = result { failure = error.localizedDescription }
+                file = nil
+            }
+            .alert("Oups", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(failure ?? "")
+            }
+    }
+}
+#endif

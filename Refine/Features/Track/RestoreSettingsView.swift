@@ -19,7 +19,7 @@ struct RestoreSettingsView: View {
             }
             .navigationTitle(settings.engine.rebuildsHighs
                 ? String(localized: "Restauration") : String(localized: "Amélioration"))
-            .platformTitleDisplayMode(.inline)
+            .platformInlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annuler", systemImage: "xmark", role: .cancel) { dismiss() }

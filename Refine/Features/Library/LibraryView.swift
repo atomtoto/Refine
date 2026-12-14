@@ -11,6 +11,7 @@ struct LibraryView: View {
     @State private var searchText = ""
     @State private var importing = false
     @State private var showingSettings = false
+    @State private var exporting: ExportedFile?
 
     private static let importableTypes: [UTType] = [.mp3, .audio, .mpeg4Audio, .wav, .aiff]
         + [UTType("org.xiph.flac")].compactMap { $0 }
@@ -73,8 +74,9 @@ struct LibraryView: View {
             if case .success(let urls) = result { importFiles(urls) }
         }
         .onOpenURL { url in
-            // A file opened from the Finder (or another app) is outside the sandbox: it is copied in a task.
-            Task { importFiles(await Self.stored([url])) }
+            // A file opened from the Finder (or another app) lives outside the sandbox: `importFiles` reads it
+            // through its security-scoped URL and copies it into Refine's own storage.
+            importFiles([url])
         }
         .task { processor.resumeInterruptedWork(tracks) }
         .alert(
@@ -85,6 +87,7 @@ struct LibraryView: View {
         } message: {
             Text(processor.lastError ?? "")
         }
+        .platformExportPanel($exporting)
     }
 
     private var trackList: some View {
@@ -98,11 +101,11 @@ struct LibraryView: View {
                 }
                 .contextMenu {
                     if let restoredURL = track.restoredURL {
-                        ExportFile(item: restoredURL) {
+                        ExportFile(item: restoredURL, exporting: $exporting) {
                             Label("Partager la version restaurée", systemImage: "square.and.arrow.up")
                         }
                     }
-                    ExportFile(item: track.originalURL) {
+                    ExportFile(item: track.originalURL, exporting: $exporting) {
                         Label("Partager l'original", systemImage: "doc.on.doc")
                     }
                     Divider()
@@ -126,25 +129,6 @@ struct LibraryView: View {
     private func importFiles(_ urls: [URL]) {
         let imported = processor.importFiles(urls, into: modelContext)
         if imported.count == 1 { selection = imported.first }
-    }
-
-    /// Copies what comes from outside the app into Refine's own storage, in a task: the system gives the app a
-    /// security-scoped URL to read, and a Mac app may have to wait for that to be granted.
-    private static func stored(_ urls: [URL]) async -> [URL] {
-        await Task.detached(priority: .userInitiated) {
-            urls.compactMap { source in
-                let scoped = source.startAccessingSecurityScopedResource()
-                defer { if scoped { source.stopAccessingSecurityScopedResource() } }
-                let copy = URL.temporaryDirectory.appending(path: source.lastPathComponent)
-                do {
-                    try? FileManager.default.removeItem(at: copy)
-                    try FileManager.default.copyItem(at: source, to: copy)
-                    return copy
-                } catch {
-                    return nil
-                }
-            }
-        }.value
     }
 
     private func delete(_ track: Track) {

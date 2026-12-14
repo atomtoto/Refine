@@ -35,12 +35,14 @@ final class ABPlayer {
     @ObservationIgnored private var originalPlayer: AVPlayer?
     @ObservationIgnored private var restoredPlayer: AVPlayer?
     /// When the track starts, and from where: the position follows this clock rather than either player's.
-    @ObservationIgnored private var origin: (host: TimeInterval, position: TimeInterval)?
+    @ObservationIgnored private var origin: (hostTime: TimeInterval, position: TimeInterval)?
     /// Playback was asked for before the track could start: the next `load` starts it.
     @ObservationIgnored private var waitsToPlay = false
     @ObservationIgnored private var envelopes: (original: [Float], restored: [Float]) = ([], [])
     @ObservationIgnored private var timeObserver: Any?
-    @ObservationIgnored private var itemObservers: [NSObjectProtocol] = []
+    /// Registration tokens: `nonisolated` so the `deinit` can hand them back, touched on the main actor otherwise.
+    @ObservationIgnored nonisolated(unsafe) private var itemObservers: [NSObjectProtocol] = []
+    @ObservationIgnored nonisolated(unsafe) private var routeObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var commandTargets: [(MPRemoteCommand, Any)] = []
     @ObservationIgnored private var nowPlaying: [String: Any] = [:]
     @ObservationIgnored private var fade: Task<Void, Never>?
@@ -49,6 +51,23 @@ final class ABPlayer {
 
     init() {
         updateRoute()
+        #if os(iOS)
+        // The output changes under the app — headphones in, AirPods connected, spatial audio switched — and only
+        // `AVAudioSession` announces it.
+        let center = NotificationCenter.default
+        for name in [AVAudioSession.routeChangeNotification, AVAudioSession.spatialPlaybackCapabilitiesChangedNotification] {
+            routeObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { @Sendable [weak self] _ in
+                Task { @MainActor in self?.updateRoute() }
+            })
+        }
+        #endif
+    }
+
+    deinit {
+        // An observer added by block keeps its registration until it is removed.
+        for observer in routeObservers + itemObservers {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 
     // MARK: - Loading
@@ -65,6 +84,8 @@ final class ABPlayer {
         duration = originalDuration
         currentTime = min(currentTime, duration)
         hasRestored = restoredPlayer != nil
+        // The picker only offers the versions this track has: a track with no restoration plays the original.
+        if !hasRestored { source = .original }
         // Both versions must be here before the mix reads them, or the fades would hit a `nil` player.
         applyVolumes(restoredMix: hasRestored && source == .restored ? 1 : 0)
 
@@ -105,7 +126,7 @@ final class ABPlayer {
     }
 
     /// Describes the track for Now Playing (lock screen, Control Center).
-    func setNowPlaying(title: String, artist: String?, artwork: UIImage?) {
+    func setNowPlaying(title: String, artist: String?, artwork: PlatformImage?) {
         nowPlaying[MPMediaItemPropertyTitle] = title
         nowPlaying[MPMediaItemPropertyArtist] = artist
         if let artwork {
@@ -172,10 +193,17 @@ final class ABPlayer {
     /// Where the track is, following the shared clock. Without one, the player's own position is the truth.
     private func playbackTime() -> TimeInterval {
         if let origin {
-            return min(origin.position + Date.now.timeIntervalSince1970 - origin.host, duration)
+            let elapsed = Self.hostTime() - origin.hostTime
+            return min(max(origin.position + elapsed, 0), duration)
         }
         guard let seconds = originalPlayer?.currentTime().seconds, seconds.isFinite else { return currentTime }
         return min(max(seconds, 0), duration)
+    }
+
+    /// The clock both players are scheduled against, and the one the position follows: it never jumps back, unlike
+    /// the calendar time a `Date` reads.
+    private static func hostTime() -> TimeInterval {
+        CMClockGetTime(CMClockGetHostTimeClock()).seconds
     }
 
     private func tick() {
@@ -228,20 +256,26 @@ final class ABPlayer {
         // The item may still be loading this track from disk: its rate stays at 0 until it can play.
         let ready = players.filter { $0.currentItem?.status == .readyToPlay }
         guard !ready.isEmpty else { return false }
-        origin = (Date.now.addingTimeInterval(Self.startLead).timeIntervalSince1970, position)
         let when = CMTime(seconds: position, preferredTimescale: 44_100)
         #if os(iOS)
         // Both start at one host time, a tenth of a second from now, so each can seek there in time.
         let hostTime = CMClockGetTime(CMClockGetHostTimeClock())
             + CMTime(seconds: Self.startLead, preferredTimescale: 1_000_000)
+        origin = (hostTime.seconds, position)
         for player in ready {
             player.setRate(1, time: when, atHostTime: hostTime)
         }
         #else
-        // The Mac ignores a host time: both players start together, and `currentTime` follows the shared clock.
+        // The Mac ignores a host time: the players start together as soon as each has sought, and the position
+        // follows the clock from here.
+        origin = (Self.hostTime(), position)
         for player in ready {
-            player.seek(to: when, toleranceBefore: .zero, toleranceAfter: .zero)
-            player.play()
+            player.seek(to: when, toleranceBefore: .zero, toleranceAfter: .zero) { @Sendable [weak self] _ in
+                Task { @MainActor in
+                    guard self?.isPlaying == true else { return }
+                    player.play()
+                }
+            }
         }
         #endif
         return true

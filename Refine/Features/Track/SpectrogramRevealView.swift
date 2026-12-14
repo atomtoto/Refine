@@ -3,8 +3,8 @@ import SwiftUI
 /// The spectrogram is the hero of the track screen: the encoder's cut-off reads as a hard ceiling,
 /// the restoration repaints the band above it, and a divider reveals before and after on the same picture.
 struct SpectrogramRevealView: View {
-    var original: UIImage?
-    var restored: UIImage?
+    var original: PlatformImage?
+    var restored: PlatformImage?
     /// Restored spectrogram painted so far while a restoration runs.
     var preview: CGImage?
     var progress: Double?

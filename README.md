@@ -2,13 +2,13 @@
 
 *[English version](README.en.md)*
 
-Refine est une app iOS qui améliore et restaure la qualité de la musique de vos fichiers audio. Faite avec SwiftUI ❤️
+Refine est une app iOS et macOS qui améliore et restaure la qualité de la musique de vos fichiers audio. Faite avec SwiftUI ❤️
 
 ## Ce que fait l'app
 
 - **Analyse du spectre** : détecte la coupure laissée par l'encodeur (≈ 16–17 kHz à 128 kbps), estime le débit d'origine, repère les « faux lossless » (FLAC/WAV issus d'un MP3) et mesure la largeur stéréo.
 - **Diagnostic du master** : sonie et true peak (ITU-R BS.1770 / EBU R 128), punch (crête/RMS), et équilibre tonal comparé à la moyenne de masters actuels (sourd, chargé en grave, maigre…).
-- **Moteur de restauration**, 100 % sur l'iPhone (aucune donnée envoyée, aucun compte) :
+- **Moteur de restauration**, 100 % sur l'appareil (aucune donnée envoyée, aucun compte) :
   - **IA Apollo** (par défaut) : réseau de neurones [Apollo](https://github.com/JusperLee/Apollo) entraîné à restaurer
     les MP3 (24–128 kbps), converti en Core ML et exécuté sur le GPU. Reconstruit les aigus et corrige les artefacts
     de compression sur tout le spectre ; « Renforcer les aigus recréés » les ramène au niveau que prédit la pente du
@@ -29,17 +29,19 @@ Refine est une app iOS qui améliore et restaure la qualité de la musique de vo
 - **Intensité** (Subtil, Équilibré, Intense) : dose les corrections automatiques ; « Équilibré » corrige ce que les
   mesures justifient.
 - **Export** 16 bits / 44,1 kHz avec dither TPDF : ALAC, WAV, ou AAC 256 kbps (le format d'Apple Music et des AirPods).
-- **Comparaison** : spectrogramme avant/après avec séparateur glissable, écoute A/B synchronisée sans coupure et à volume égal, pour que la version la plus forte ne paraisse pas meilleure à tort. La lecture passe par `AVPlayer` : avec des AirPods, l'audio spatial (stéréo spatialisée, suivi de la tête) se règle depuis le centre de contrôle, et le morceau apparaît dans « À l'écoute » et sur l'écran verrouillé.
+- **Comparaison** : spectrogramme avant/après avec séparateur glissable, écoute A/B synchronisée sans coupure et à volume égal, pour que la version la plus forte ne paraisse pas meilleure à tort. La lecture passe par `AVPlayer` : sur iPhone, avec des AirPods, l'audio spatial (stéréo spatialisée, suivi de la tête) se règle depuis le centre de contrôle, et le morceau apparaît dans « À l'écoute » et sur l'écran verrouillé ; sur Mac, il apparaît dans le centre de contrôle et les touches de lecture du clavier le pilotent.
+- **Version Mac** : même app, même code (une cible multiplateforme), fenêtre native, glisser-déposer et double-clic d'un fichier audio dans le Finder, raccourci ⌘, pour les Réglages, « Enregistrer » qui passe par le panneau de sauvegarde du Mac. Les activités en direct et le choix de l'icône restent propres à l'iPhone.
 - **Activité en direct** : pendant une restauration, l'écran verrouillé et la Dynamic Island montrent le vinyle du morceau et un spectre qui s'allume des graves jusqu'aux aigus reconstruits. Refine continue quelques instants après avoir quitté l'app ; si iOS la suspend, l'activité passe « En pause » et la restauration reprend au retour dans l'app (extension `RefineWidgets`, données partagées dans `RefineShared`).
 
 > Les données supprimées par la compression ne peuvent pas être récupérées à l'identique : Refine les reconstruit de façon plausible. D'autres moteurs peuvent être ajoutés derrière le protocole `RestorationEngine` ; un modèle spectral se branche via `SpectralModel` et `SpectralBlockProcessor`.
 
 ## Développement
 
-Xcode 27, iOS 27. Le projet utilise des dossiers synchronisés : tout fichier ajouté sous `Refine/` ou `RefineTests/` est compilé automatiquement.
+Xcode 27, iOS 27, macOS 26. La cible `Refine` est multiplateforme (pas de Mac Catalyst) : le même code construit l'app iPhone/iPad et l'app Mac, avec des `#if os(iOS)` / `#if os(macOS)` là où une API n'existe que d'un côté (session audio, activité en direct, icône alternative, barres d'outils). L'extension `RefineWidgets` reste iOS uniquement. Le projet utilise des dossiers synchronisés : tout fichier ajouté sous `Refine/` ou `RefineTests/` est compilé automatiquement.
 
 ```bash
 xcodebuild -project Refine.xcodeproj -scheme Refine -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
+xcodebuild -project Refine.xcodeproj -scheme Refine -destination 'platform=macOS' test
 ```
 
 L'icône est un document Icon Composer (`Refine/AppIcon.icon`) dont le fond est un vrai spectrogramme, généré par `Tools/IconSpectrogram`. L'ancienne icône reste proposée dans les Réglages de l'app (icône alternative `AppIconClassic`).

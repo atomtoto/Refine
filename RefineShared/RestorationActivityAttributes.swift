@@ -1,3 +1,4 @@
+#if os(iOS)
 import ActivityKit
 import SwiftUI
 
@@ -34,3 +35,4 @@ struct RestorationActivityAttributes: ActivityAttributes {
     /// Colours of the vinyl's label: the cover's, or the track's own hue when it has none.
     var labelColors: [Color.Resolved]
 }
+#endif

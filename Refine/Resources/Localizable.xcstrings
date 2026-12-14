@@ -1727,12 +1727,12 @@
         }
       }
     },
-    "Tout se passe sur l'iPhone : rien n'est envoyé en ligne.": {
+    "Tout se passe sur l'appareil : rien n'est envoyé en ligne.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything happens on the iPhone: nothing is sent online."
+            "value": "Everything happens on your device: nothing is sent online."
           }
         }
       }

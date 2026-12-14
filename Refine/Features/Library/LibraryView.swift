@@ -33,12 +33,17 @@ struct LibraryView: View {
                 }
             }
             .navigationTitle("Refine")
+            // iOS opens the settings from a sheet; on the Mac they are the app's own Settings window (⌘,).
             .toolbar {
+                #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Réglages", systemImage: "gearshape") { showingSettings = true }
+                        .help("Réglages")
                 }
+                #endif
                 ToolbarItem(placement: .primaryAction) {
                     Button("Importer", systemImage: "plus") { importing = true }
+                        .help("Importer des fichiers audio")
                 }
             }
             .sheet(isPresented: $showingSettings) {
@@ -67,7 +72,10 @@ struct LibraryView: View {
         .fileImporter(isPresented: $importing, allowedContentTypes: Self.importableTypes, allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { importFiles(urls) }
         }
-        .onOpenURL { importFiles([$0]) }
+        .onOpenURL { url in
+            // A file opened from the Finder (or another app) is outside the sandbox: it is copied in a task.
+            Task { importFiles(await Self.stored([url])) }
+        }
         .task { processor.resumeInterruptedWork(tracks) }
         .alert(
             "Oups",
@@ -90,11 +98,11 @@ struct LibraryView: View {
                 }
                 .contextMenu {
                     if let restoredURL = track.restoredURL {
-                        ShareLink(item: restoredURL) {
+                        ExportFile(item: restoredURL) {
                             Label("Partager la version restaurée", systemImage: "square.and.arrow.up")
                         }
                     }
-                    ShareLink(item: track.originalURL) {
+                    ExportFile(item: track.originalURL) {
                         Label("Partager l'original", systemImage: "doc.on.doc")
                     }
                     Divider()
@@ -118,6 +126,25 @@ struct LibraryView: View {
     private func importFiles(_ urls: [URL]) {
         let imported = processor.importFiles(urls, into: modelContext)
         if imported.count == 1 { selection = imported.first }
+    }
+
+    /// Copies what comes from outside the app into Refine's own storage, in a task: the system gives the app a
+    /// security-scoped URL to read, and a Mac app may have to wait for that to be granted.
+    private static func stored(_ urls: [URL]) async -> [URL] {
+        await Task.detached(priority: .userInitiated) {
+            urls.compactMap { source in
+                let scoped = source.startAccessingSecurityScopedResource()
+                defer { if scoped { source.stopAccessingSecurityScopedResource() } }
+                let copy = URL.temporaryDirectory.appending(path: source.lastPathComponent)
+                do {
+                    try? FileManager.default.removeItem(at: copy)
+                    try FileManager.default.copyItem(at: source, to: copy)
+                    return copy
+                } catch {
+                    return nil
+                }
+            }
+        }.value
     }
 
     private func delete(_ track: Track) {

@@ -1,15 +1,14 @@
 import AVFoundation
 import MediaPlayer
 import Observation
-import UIKit
 
 /// Plays the original and the restored file in lockstep, so switching between them is instant and
 /// stays on the same beat.
 ///
-/// Each version has its own `AVPlayer`, both started at the same host time; switching crossfades their
+/// Each version has its own `AVPlayer`, both started together; switching crossfades their
 /// volumes. Playing through `AVPlayer` (rather than an audio engine) is what lets the system offer Spatial
 /// Audio — stereo spatialisation and head tracking — in Control Center with AirPods, and the app publishes
-/// itself as Now Playing for the lock screen and Control Center.
+/// itself as Now Playing for the lock screen (iOS), the Control Center and the Mac's playback keys.
 @MainActor
 @Observable
 final class ABPlayer {
@@ -35,9 +34,12 @@ final class ABPlayer {
 
     @ObservationIgnored private var originalPlayer: AVPlayer?
     @ObservationIgnored private var restoredPlayer: AVPlayer?
+    /// When the track starts, and from where: the position follows this clock rather than either player's.
+    @ObservationIgnored private var origin: (host: TimeInterval, position: TimeInterval)?
+    /// Playback was asked for before the track could start: the next `load` starts it.
+    @ObservationIgnored private var waitsToPlay = false
     @ObservationIgnored private var envelopes: (original: [Float], restored: [Float]) = ([], [])
     @ObservationIgnored private var timeObserver: Any?
-    @ObservationIgnored private var routeObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var itemObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var commandTargets: [(MPRemoteCommand, Any)] = []
     @ObservationIgnored private var nowPlaying: [String: Any] = [:]
@@ -47,12 +49,6 @@ final class ABPlayer {
 
     init() {
         updateRoute()
-        let center = NotificationCenter.default
-        for name in [AVAudioSession.routeChangeNotification, AVAudioSession.spatialPlaybackCapabilitiesChangedNotification] {
-            routeObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { @Sendable [weak self] _ in
-                Task { @MainActor in self?.updateRoute() }
-            })
-        }
     }
 
     // MARK: - Loading
@@ -69,8 +65,8 @@ final class ABPlayer {
         duration = originalDuration
         currentTime = min(currentTime, duration)
         hasRestored = restoredPlayer != nil
-        if !hasRestored { source = .original }
-        applyVolumes(restoredMix: source == .restored ? 1 : 0)
+        // Both versions must be here before the mix reads them, or the fades would hit a `nil` player.
+        applyVolumes(restoredMix: hasRestored && source == .restored ? 1 : 0)
 
         let interval = CMTime(value: 1, timescale: 20)
         timeObserver = originalPlayer.addPeriodicTimeObserver(forInterval: interval, queue: .main) { @Sendable [weak self] _ in
@@ -88,9 +84,10 @@ final class ABPlayer {
         let originalEnvelope = await Self.envelope(of: original)
         let restoredEnvelope = if let restored { await Self.envelope(of: restored) } else { [Float]() }
         envelopes = (originalEnvelope, restoredEnvelope)
+        startIfWaiting()
     }
 
-    /// A player whose item is ready, so it can be started at a precise host time.
+    /// A player whose item is ready, so it can be started at a precise time.
     private static func makePlayer(url: URL) async throws -> (player: AVPlayer, duration: TimeInterval) {
         let asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
         let duration = try await asset.load(.duration).seconds
@@ -127,16 +124,12 @@ final class ABPlayer {
 
     func play() {
         guard let originalPlayer, originalPlayer.currentItem?.status == .readyToPlay else { return }
-        do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, policy: .longFormAudio)
-            try AVAudioSession.sharedInstance().setActive(true)
-        } catch {
-            return
-        }
+        guard activateAudioSession() else { return }
         updateRoute()
         if currentTime >= duration - 0.05 { currentTime = 0 }
-        start(at: currentTime)
         isPlaying = true
+        // An item still loading from disk can't be told where to start yet: `load` starts it, once it is ready.
+        if !start(at: currentTime) { waitsToPlay = true }
         registerRemoteCommands()
         publishNowPlaying()
     }
@@ -144,6 +137,8 @@ final class ABPlayer {
     func pause() {
         currentTime = playbackTime()
         players.forEach { $0.pause() }
+        origin = nil
+        waitsToPlay = false
         isPlaying = false
         level = 0
         publishNowPlaying()
@@ -151,6 +146,8 @@ final class ABPlayer {
 
     func stop() {
         players.forEach { $0.pause() }
+        origin = nil
+        waitsToPlay = false
         isPlaying = false
         currentTime = 0
         level = 0
@@ -160,8 +157,9 @@ final class ABPlayer {
 
     func seek(to time: TimeInterval) {
         currentTime = min(max(time, 0), duration)
+        // An item still loading can't be moved there yet: `load` starts it where the seek asked.
         if isPlaying {
-            start(at: currentTime)
+            if !start(at: currentTime) { waitsToPlay = true }
         } else {
             let target = CMTime(seconds: currentTime, preferredTimescale: 44_100)
             players.forEach { $0.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero) }
@@ -171,16 +169,11 @@ final class ABPlayer {
 
     private var players: [AVPlayer] { [originalPlayer, restoredPlayer].compactMap { $0 } }
 
-    /// Starts both players on the same host time, slightly ahead, so they stay sample-aligned.
-    private func start(at time: TimeInterval) {
-        let itemTime = CMTime(seconds: time, preferredTimescale: 44_100)
-        let hostTime = CMClockGetTime(CMClockGetHostTimeClock()) + CMTime(value: 1, timescale: 10)
-        for player in players where player.currentItem?.status == .readyToPlay {
-            player.setRate(1, time: itemTime, atHostTime: hostTime)
-        }
-    }
-
+    /// Where the track is, following the shared clock. Without one, the player's own position is the truth.
     private func playbackTime() -> TimeInterval {
+        if let origin {
+            return min(origin.position + Date.now.timeIntervalSince1970 - origin.host, duration)
+        }
         guard let seconds = originalPlayer?.currentTime().seconds, seconds.isFinite else { return currentTime }
         return min(max(seconds, 0), duration)
     }
@@ -198,11 +191,67 @@ final class ABPlayer {
         itemObservers = []
     }
 
+    // MARK: - Platform
+
+    /// Whether the audio session is ready; a session that can't open means no sound at all, so playback waits.
+    private func activateAudioSession() -> Bool {
+        #if os(iOS)
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, policy: .longFormAudio)
+            try AVAudioSession.sharedInstance().setActive(true)
+            return true
+        } catch {
+            return false
+        }
+        #else
+        // The Mac has no audio session: `AVPlayer` plays on its own.
+        return true
+        #endif
+    }
+
+    /// Bluetooth re-encodes the sound and Spatial Audio is set per output, both of which only `AVAudioSession` reports.
     private func updateRoute() {
+        #if os(iOS)
         let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
         let bluetooth: Set<AVAudioSession.Port> = [.bluetoothA2DP, .bluetoothLE, .bluetoothHFP]
         isBluetoothOutput = outputs.contains { bluetooth.contains($0.portType) }
         isSpatialAudioEnabled = outputs.contains { $0.isSpatialAudioEnabled }
+        #endif
+    }
+
+    /// How far ahead the players are told to start, so each has time to seek there.
+    private static let startLead = 0.1
+
+    /// Starts the players at `position`; `false` until they are loaded enough to be told where. Only the version
+    /// being heard matters (the crossfade silences the other), so one frame of drift between the two is inaudible.
+    private func start(at position: TimeInterval) -> Bool {
+        // The item may still be loading this track from disk: its rate stays at 0 until it can play.
+        let ready = players.filter { $0.currentItem?.status == .readyToPlay }
+        guard !ready.isEmpty else { return false }
+        origin = (Date.now.addingTimeInterval(Self.startLead).timeIntervalSince1970, position)
+        let when = CMTime(seconds: position, preferredTimescale: 44_100)
+        #if os(iOS)
+        // Both start at one host time, a tenth of a second from now, so each can seek there in time.
+        let hostTime = CMClockGetTime(CMClockGetHostTimeClock())
+            + CMTime(seconds: Self.startLead, preferredTimescale: 1_000_000)
+        for player in ready {
+            player.setRate(1, time: when, atHostTime: hostTime)
+        }
+        #else
+        // The Mac ignores a host time: both players start together, and `currentTime` follows the shared clock.
+        for player in ready {
+            player.seek(to: when, toleranceBefore: .zero, toleranceAfter: .zero)
+            player.play()
+        }
+        #endif
+        return true
+    }
+
+    /// The players are ready at last: start them where playback was asked to go.
+    private func startIfWaiting() {
+        guard waitsToPlay, start(at: currentTime) else { return }
+        waitsToPlay = false
+        publishNowPlaying()
     }
 
     // MARK: - A/B
@@ -300,10 +349,16 @@ final class ABPlayer {
         add(commands.playCommand) { [weak self] _ in self?.play() }
         add(commands.pauseCommand) { [weak self] _ in self?.pause() }
         add(commands.togglePlayPauseCommand) { [weak self] _ in self?.togglePlayback() }
-        add(commands.changePlaybackPositionCommand) { [weak self] event in
+        // The Mac's Control Center offers no scrubbing, and a disabled command is left out of it.
+        let position = commands.changePlaybackPositionCommand
+        #if os(iOS)
+        add(position) { [weak self] event in
             guard let event = event as? MPChangePlaybackPositionCommandEvent else { return }
             self?.seek(to: event.positionTime)
         }
+        #else
+        position.isEnabled = false
+        #endif
     }
 
     private func unregisterRemoteCommands() {

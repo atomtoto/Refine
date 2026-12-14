@@ -13,7 +13,7 @@ struct PlayerDeck: View {
                     Text("Restauré").tag(ABPlayer.Source.restored)
                 }
                 .pickerStyle(.segmented)
-                .sensoryFeedback(.selection, trigger: player.source)
+                .platformSensoryFeedback(.selection, trigger: player.source)
             }
 
             HStack(spacing: 14) {
@@ -61,17 +61,22 @@ struct PlayerDeck: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
+            #if os(iOS)
+            // Only `AVAudioSession` knows the output: Bluetooth re-encodes it, AirPods can spatialise it.
             if player.isSpatialAudioEnabled {
                 Label("Audio spatial disponible : réglez-le depuis le centre de contrôle.", systemImage: "airpods")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else if player.isBluetoothOutput {
-                Label("Écoute Bluetooth : le casque recompresse le son. Comparez de préférence en filaire.", systemImage: "headphones")
+                Label(
+                    "Écoute Bluetooth : le casque recompresse le son. Comparez de préférence en filaire.",
+                    systemImage: "headphones")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            #endif
         }
         .padding(16)
         .glassEffect(.regular, in: .rect(cornerRadius: 30))

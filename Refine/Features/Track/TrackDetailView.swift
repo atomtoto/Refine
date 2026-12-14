@@ -51,18 +51,16 @@ struct TrackDetailView: View {
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity)
         }
-        .scrollEdgeEffectStyle(.soft, for: .all)
         .background { LivingBackground(colors: palette, level: player.level) }
         .safeAreaInset(edge: .bottom) {
-            if analysis != nil {
-                PlayerDeck(player: player)
-                    .frame(maxWidth: 720)
-                    .padding(.horizontal)
-                    .padding(.bottom, 8)
-            }
+            PlayerDeck(player: player)
+                .frame(maxWidth: 720)
+                .padding(.horizontal)
+                .padding(.bottom, 8)
+                .platformBottomBarInset()
         }
         .navigationTitle(track.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .platformTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
         .sheet(isPresented: $showingSettings) {
             RestoreSettingsView(settings: settings, analysis: analysis) { newSettings in
@@ -70,7 +68,7 @@ struct TrackDetailView: View {
                 settings = newSettings
                 processor.restore(track)
             }
-            .presentationDetents([.medium, .large])
+            .platformSheetSizing()
         }
         .confirmationDialog("Supprimer « \(track.title) » ?", isPresented: $confirmingDeletion, titleVisibility: .visible) {
             Button("Supprimer", role: .destructive) {
@@ -91,7 +89,7 @@ struct TrackDetailView: View {
             await loadMedia()
         }
         .onDisappear { player.stop() }
-        .sensoryFeedback(.success, trigger: track.restoredAt)
+        .platformSensoryFeedback(.success, trigger: track.restoredAt)
     }
 
     // MARK: - Sections
@@ -164,7 +162,7 @@ struct TrackDetailView: View {
             GlassEffectContainer {
                 if let restoredURL = track.restoredURL {
                     HStack(spacing: 12) {
-                        ShareLink(item: restoredURL) {
+                        ExportFile(item: restoredURL) {
                             Label("Exporter", systemImage: "square.and.arrow.up")
                                 .frame(maxWidth: .infinity)
                         }
@@ -203,11 +201,11 @@ struct TrackDetailView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .primaryAction) {
             Menu("Plus", systemImage: "ellipsis") {
                 Button("Réglages de restauration", systemImage: "slider.horizontal.3") { showingSettings = true }
                     .disabled(track.analysis == nil || restoration != nil)
-                ShareLink(item: track.originalURL) {
+                ExportFile(item: track.originalURL) {
                     Label("Partager l'original", systemImage: "doc.on.doc")
                 }
                 Divider()
@@ -223,7 +221,7 @@ struct TrackDetailView: View {
         if let data = track.artworkData, let image = UIImage(data: data) { return image }
         let renderer = ImageRenderer(content: VinylView(hue: VinylView.hue(for: track.id)).frame(width: 600, height: 600))
         renderer.scale = 1
-        return renderer.uiImage
+        return renderer.image
     }
 
     private struct MediaKey: Hashable {
@@ -239,7 +237,7 @@ struct TrackDetailView: View {
         settings = track.settings
         originalSpectrogram = UIImage(contentsOfFile: track.originalSpectrogramURL.path(percentEncoded: false))
         restoredSpectrogram = track.isRestored ? UIImage(contentsOfFile: track.restoredSpectrogramURL.path(percentEncoded: false)) : nil
-        guard let analysis else { return }
+        // The deck plays every track, analyzed or not; the analysis only decides what else the page shows.
         let wasPlaying = player.isPlaying
         let position = player.currentTime
         do {
@@ -249,7 +247,7 @@ struct TrackDetailView: View {
         }
         player.setNowPlaying(title: track.title, artist: track.artist, artwork: nowPlayingArtwork)
         player.matchLoudness(
-            original: analysis.loudness?.integrated,
+            original: analysis?.loudness?.integrated,
             restored: restoredAnalysis?.loudness?.integrated)
         if track.isRestored { player.source = .restored }
         player.seek(to: position)

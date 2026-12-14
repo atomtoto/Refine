@@ -1,3 +1,4 @@
+#if os(iOS)
 import ActivityKit
 import SwiftUI
 import UIKit
@@ -160,3 +161,5 @@ final class RestorationActivities {
         return colors.map { $0.resolve(in: environment) }
     }
 }
+
+#endif

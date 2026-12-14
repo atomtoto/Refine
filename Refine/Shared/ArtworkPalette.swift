@@ -1,5 +1,8 @@
 import CoreImage
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 /// Colours for the living background, sampled from the artwork's four quadrants.
 enum ArtworkPalette {
@@ -48,8 +51,12 @@ enum ArtworkPalette {
     /// Lifts dull averages so the mesh reads as colour rather than grey.
     private static func vivid(red: Double, green: Double, blue: Double) -> Color {
         var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0
-        UIColor(red: red, green: green, blue: blue, alpha: 1)
-            .getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: nil)
+        #if os(macOS)
+        let base = NSColor(srgbRed: red, green: green, blue: blue, alpha: 1)
+        #else
+        let base = UIColor(red: red, green: green, blue: blue, alpha: 1)
+        #endif
+        base.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: nil)
         return Color(
             hue: hue,
             saturation: min(max(saturation * 1.3, 0.4), 0.9),

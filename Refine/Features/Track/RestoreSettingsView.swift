@@ -19,7 +19,7 @@ struct RestoreSettingsView: View {
             }
             .navigationTitle(settings.engine.rebuildsHighs
                 ? String(localized: "Restauration") : String(localized: "Amélioration"))
-            .navigationBarTitleDisplayMode(.inline)
+            .platformTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annuler", systemImage: "xmark", role: .cancel) { dismiss() }
@@ -195,7 +195,7 @@ struct RestoreSettingsView: View {
                 parts.append(String(localized: "Ce que la compression a supprimé ne peut pas être récupéré à l'identique : Refine le recrée de façon plausible à partir de ce qui reste."))
             }
         }
-        parts.append(String(localized: "Tout se passe sur l'iPhone : rien n'est envoyé en ligne."))
+        parts.append(String(localized: "Tout se passe sur l'appareil : rien n'est envoyé en ligne."))
         return parts.joined(separator: " ")
     }
 

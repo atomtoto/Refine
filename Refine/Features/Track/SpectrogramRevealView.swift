@@ -25,14 +25,14 @@ struct SpectrogramRevealView: View {
                 Color.black
 
                 if let original {
-                    spectrogram(Image(uiImage: original))
+                    spectrogram(Image.platform(original))
                 }
                 if let progress, let preview {
                     spectrogram(Image(decorative: preview, scale: 1))
                     scanLine(at: progress, height: size.height)
                         .offset(x: size.width * progress)
                 } else if canCompare, let restored {
-                    spectrogram(Image(uiImage: restored))
+                    spectrogram(Image.platform(restored))
                         .mask(alignment: .leading) {
                             Rectangle()
                                 .frame(width: size.width * (1 - split))

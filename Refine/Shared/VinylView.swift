@@ -74,7 +74,8 @@ struct VinylView: View {
                 printed.clip(to: circle(label))
                 let scale = 2 * label / min(artwork.size.width, artwork.size.height)
                 let cover = CGSize(width: artwork.size.width * scale, height: artwork.size.height * scale)
-                printed.draw(Image(uiImage: artwork), in: CGRect(
+                let coverImage = Image.platform(artwork)
+                printed.draw(coverImage, in: CGRect(
                     x: center.x - cover.width / 2, y: center.y - cover.height / 2, width: cover.width, height: cover.height))
                 context.stroke(circle(label), with: .color(.black.opacity(0.35)), lineWidth: max(0.5, label * 0.025))
             } else {
@@ -134,9 +135,10 @@ extension VinylView {
 }
 
 #Preview {
-    let cover = ImageRenderer(content: LinearGradient(
+    let renderer = ImageRenderer(content: LinearGradient(
         colors: [.orange, .pink, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing)
-        .frame(width: 300, height: 300)).uiImage
+        .frame(width: 300, height: 300))
+    let cover = renderer.image
     HStack {
         VinylView(hue: 0.08, spinning: true)
         VinylView(hue: 0.08, artwork: cover, spinning: true)

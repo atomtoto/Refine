@@ -22,7 +22,12 @@ struct LivingBackground: View {
 
     private var meshColors: [Color] {
         let palette = colors.count >= 4 ? colors : ArtworkPalette.fallback
+        // The calm tone the mesh fades to: the platform's own window background.
+        #if os(macOS)
+        let calm = Color(nsColor: .windowBackgroundColor)
+        #else
         let calm = Color(uiColor: .systemBackground)
+        #endif
         return [
             palette[0], palette[1], palette[2],
             palette[3], calm, palette[0],

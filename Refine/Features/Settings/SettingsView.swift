@@ -1,10 +1,9 @@
 import AtomShared
 import SwiftUI
-import UIKit
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var icon = AppIcon.current
+    @State private var icon: AppIcon = AppIcon.current
     @State private var iconError: String?
     /// The size of the icon previews, scaled with the text like in the other apps.
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 40
@@ -33,13 +32,11 @@ struct SettingsView: View {
     /// Gives the app the icon of the chosen style, unless it already has it.
     /// A refused change puts the style back when `previous` is given.
     private func updateIcon(restoring previous: AppIcon? = nil) {
-        let name = icon.alternateIconName
-        guard UIApplication.shared.supportsAlternateIcons,
-              UIApplication.shared.alternateIconName != name else { return }
+        guard AppIcon.supportsAlternateIcons, AppIcon.current != icon else { return }
         iconError = nil
         Task {
             do {
-                try await UIApplication.shared.setAlternateIconName(name)
+                try await AppIcon.apply(icon)
             } catch {
                 if let previous { icon = previous }
                 iconError = String(localized: "L'icône n'a pas pu être changée.")
@@ -50,6 +47,8 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Alternate app icons are an iOS feature: a Mac app keeps the icon it was built with.
+                #if os(iOS)
                 Section {
                     Picker("Icône de l'app", selection: iconSelection) {
                         ForEach(AppIcon.allCases) { choice in
@@ -71,7 +70,8 @@ struct SettingsView: View {
                         Text(iconError).foregroundStyle(.red)
                     }
                 }
-                .disabled(!UIApplication.shared.supportsAlternateIcons)
+                .disabled(!AppIcon.supportsAlternateIcons)
+                #endif
 
                 Section {
                     NavigationLink {
@@ -94,13 +94,17 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Réglages")
-            .navigationBarTitleDisplayMode(.inline)
+            .platformTitleDisplayMode(.inline)
+            // A Mac Settings window is closed from the menu bar; the sheet needs its own way out.
             .toolbar {
+                #if os(iOS)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("OK", systemImage: "checkmark", role: .confirm) { dismiss() }
                 }
+                #endif
             }
         }
+        .platformSheetSizing()
     }
 }
 

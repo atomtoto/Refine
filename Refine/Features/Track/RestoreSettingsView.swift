@@ -8,33 +8,62 @@ struct RestoreSettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            Form {
-                highsSection
-                intensitySection
-                repairSection
-                mixSection
-                masterSection
-                exportSection
-            }
-            .navigationTitle(settings.engine.rebuildsHighs
-                ? String(localized: "Restauration") : String(localized: "Amélioration"))
-            .platformInlineTitle()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Annuler", systemImage: "xmark", role: .cancel) { dismiss() }
+        #if os(macOS)
+        // A Mac sheet reads its form top to bottom and keeps its actions in a bar at the bottom: a navigation bar
+        // and a pushed title are an iPhone shape.
+        VStack(spacing: 0) {
+            Form { sections }
+                .formStyle(.grouped)
+            Divider()
+            HStack {
+                Spacer()
+                Button("Annuler", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button(actionTitle) {
+                    onRestore(settings)
+                    dismiss()
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(
-                        settings.engine.rebuildsHighs
-                            ? String(localized: "Restaurer") : String(localized: "Améliorer"),
-                        systemImage: "wand.and.sparkles", role: .confirm) {
-                        onRestore(settings)
-                        dismiss()
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(16)
+        }
+        #else
+        NavigationStack {
+            Form { sections }
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Annuler", systemImage: "xmark", role: .cancel) { dismiss() }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(actionTitle, systemImage: "wand.and.sparkles", role: .confirm) {
+                            onRestore(settings)
+                            dismiss()
+                        }
                     }
                 }
-            }
         }
+        #endif
+    }
+
+    /// Whether this pass rebuilds the highs or only enhances: its name says which.
+    private var title: String {
+        settings.engine.rebuildsHighs ? String(localized: "Restauration") : String(localized: "Amélioration")
+    }
+
+    private var actionTitle: String {
+        settings.engine.rebuildsHighs ? String(localized: "Restaurer") : String(localized: "Améliorer")
+    }
+
+    @ViewBuilder private var sections: some View {
+        highsSection
+        intensitySection
+        repairSection
+        mixSection
+        masterSection
+        exportSection
     }
 
     // MARK: - Sections, in the order the audio goes through them

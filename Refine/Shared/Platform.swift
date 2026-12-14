@@ -11,12 +11,13 @@ extension View {
         #endif
     }
 
-    /// A Mac sheet takes the system's form size; an iPhone sheet opens half-height, and can be dragged taller.
+    /// A Mac sheet reads at the width of a form and scrolls its own height; an iPhone sheet opens half-height, and
+    /// can be dragged taller.
     @ViewBuilder func platformSheetSizing() -> some View {
         #if os(iOS)
         presentationDetents([.medium, .large])
         #else
-        presentationSizing(.form)
+        frame(minWidth: 560, minHeight: 560)
         #endif
     }
 

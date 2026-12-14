@@ -45,10 +45,22 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        #if os(macOS)
+        // A Mac settings window shows its panes, picked from the window's toolbar: there is no sheet title to place,
+        // no close button to add, and no alternate icon to choose.
+        TabView {
+            FeedbackView()
+                .formStyle(.grouped)
+                .tabItem { Label("Commentaires", systemImage: "text.bubble") }
+            AboutMeView()
+                .formStyle(.grouped)
+                .tabItem { Label("À propos", systemImage: "person.crop.circle") }
+        }
+        .frame(minWidth: 500, minHeight: 560)
+        #else
         NavigationStack {
             Form {
                 // Alternate app icons are an iOS feature: a Mac app keeps the icon it was built with.
-                #if os(iOS)
                 Section {
                     Picker("Icône de l'app", selection: iconSelection) {
                         ForEach(AppIcon.allCases) { choice in
@@ -71,7 +83,6 @@ struct SettingsView: View {
                     }
                 }
                 .disabled(!AppIcon.supportsAlternateIcons)
-                #endif
 
                 Section {
                     NavigationLink {
@@ -94,17 +105,15 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Réglages")
-            .platformInlineTitle()
-            // A Mac Settings window is closed from the menu bar; the sheet needs its own way out.
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                #if os(iOS)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("OK", systemImage: "checkmark", role: .confirm) { dismiss() }
                 }
-                #endif
             }
         }
-        .platformSheetSizing()
+        .presentationDetents([.medium, .large])
+        #endif
     }
 }
 

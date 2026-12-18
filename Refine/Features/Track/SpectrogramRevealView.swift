@@ -177,10 +177,13 @@ struct SpectrogramRevealView: View {
             Rectangle()
                 .fill(.white)
                 .frame(width: 2, height: height)
-            Image(systemName: "chevron.left.chevron.right")
-                .font(.caption.weight(.bold))
-                .frame(width: 44, height: 44)
-                .glassEffect(.regular.interactive(), in: .circle)
+            HStack(spacing: 6) {
+                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.right")
+            }
+            .font(.subheadline.weight(.bold))
+            .frame(width: 44, height: 44)
+            .glassEffect(.regular.interactive(), in: .circle)
         }
         .frame(width: 44)
     }

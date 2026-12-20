@@ -137,6 +137,16 @@
         }
       }
     },
+    "Aide Refine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refine Help"
+          }
+        }
+      }
+    },
     "Aigus adoucis de %@" : {
       "localizations" : {
         "en" : {
@@ -970,7 +980,14 @@
       }
     },
     "Importer des fichiers audio" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import audio files"
+          }
+        }
+      }
     },
     "Importer un fichier" : {
       "localizations" : {
@@ -1406,6 +1423,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More"
+          }
+        }
+      }
+    },
+    "Politique de confidentialité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy policy"
           }
         }
       }

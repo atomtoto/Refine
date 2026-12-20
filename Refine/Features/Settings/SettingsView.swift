@@ -102,6 +102,9 @@ struct SettingsView: View {
                     } label: {
                         Label("À propos de moi", systemImage: "person.crop.circle")
                     }
+                    Link(destination: AppLinks.privacyPolicy) {
+                        Label("Politique de confidentialité", systemImage: "hand.raised")
+                    }
                 }
             }
             .navigationTitle("Réglages")

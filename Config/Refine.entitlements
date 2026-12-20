@@ -6,5 +6,8 @@
 	<true/>
 	<key>com.apple.security.files.user-selected.read-write</key>
 	<true/>
+	<!-- The feedback form posts to Formspree; nothing else uses the network. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
 </dict>
 </plist>

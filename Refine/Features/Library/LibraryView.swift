@@ -58,16 +58,18 @@ struct LibraryView: View {
                 }
             }
         } detail: {
-            if let selection {
-                NavigationStack {
+            // The stack stays when nothing is selected. On iPhone, a page that arrives along with its stack never
+            // starts its tasks: a track imported after going back to the library waited for its analysis forever.
+            NavigationStack {
+                if let selection {
                     TrackDetailView(track: selection)
                         .id(selection.id)
+                } else {
+                    ContentUnavailableView(
+                        "Aucun morceau sélectionné",
+                        systemImage: "waveform",
+                        description: Text("Choisissez un morceau pour voir son spectre."))
                 }
-            } else {
-                ContentUnavailableView(
-                    "Aucun morceau sélectionné",
-                    systemImage: "waveform",
-                    description: Text("Choisissez un morceau pour voir son spectre."))
             }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: Self.importableTypes, allowsMultipleSelection: true) { result in

@@ -4,6 +4,8 @@ struct TrackRow: View {
     var track: Track
 
     @Environment(TrackProcessor.self) private var processor
+    /// Increased on a row selected on the Mac, which is filled with the accent color: orange and violet would vanish in it.
+    @Environment(\.backgroundProminence) private var backgroundProminence
 
     var body: some View {
         HStack(spacing: 14) {
@@ -42,13 +44,17 @@ struct TrackRow: View {
         } else if let analysis = track.analysis {
             HStack(spacing: 10) {
                 Label(analysis.verdict.title, systemImage: analysis.verdict.systemImage)
-                    .foregroundStyle(analysis.hasMissingHighs ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(analysis.hasMissingHighs ? onSelection(.orange) : AnyShapeStyle(.secondary))
                 if track.isRestored {
                     Label("Restauré", systemImage: "sparkles")
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(onSelection(.tint))
                 }
             }
             .labelStyle(.titleAndIcon)
         }
+    }
+
+    private func onSelection(_ style: some ShapeStyle) -> AnyShapeStyle {
+        backgroundProminence == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(style)
     }
 }

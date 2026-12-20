@@ -34,6 +34,10 @@ struct LibraryView: View {
                 }
             }
             .navigationTitle("Refine")
+            #if os(macOS)
+            // Left to itself, the sidebar is too narrow for the titles and pushes the import button into the overflow menu.
+            .navigationSplitViewColumnWidth(min: 240, ideal: 300)
+            #endif
             // iOS opens the settings from a sheet; on the Mac they are the app's own Settings window (⌘,).
             .toolbar {
                 #if os(iOS)

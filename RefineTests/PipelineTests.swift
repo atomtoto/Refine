@@ -32,6 +32,15 @@ struct PipelineTests {
         #expect(output.spectrogramPNG != nil)
     }
 
+    /// ffmpeg turns an MP3 into such a FLAC: its blocks of 47 frames are too short for Core Audio, which opens the
+    /// file all the same.
+    @Test func undecodableFileIsRefused() async throws {
+        let url = temporaryURL("flac")
+        let flac = "ZkxhQ4AAACIALwAvAAAMAAAMCsRA8AAAAC8AAAAAAAAAAAAAAAAAAAAA//hpCAAu1wAAACXV"
+        try #require(Data(base64Encoded: flac)).write(to: url)
+        await #expect(throws: AudioReaderError.self) { try await AudioAnalyzer.analyze(url: url) }
+    }
+
     @Test(arguments: [RestorationSettings.ExportFormat.alac, .aac, .wav])
     func restoresToCDFormat(format: RestorationSettings.ExportFormat) async throws {
         let source = try makeBandLimitedFile(sampleRate: 48_000)

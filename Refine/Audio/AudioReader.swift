@@ -37,6 +37,14 @@ final class AudioReader {
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 32_768)
         else { throw AudioReaderError.unsupportedFormat }
 
+        // Core Audio opens some files it cannot decode, such as a FLAC with very short blocks, and only says so when
+        // they are read. Asking one for its position raises an exception, which Swift cannot catch.
+        do {
+            try AVAudioFile(forReading: url).read(into: buffer, frameCount: 1)
+        } catch {
+            throw AudioReaderError.unsupportedFormat
+        }
+
         codec = AudioCodec(formatID: file.fileFormat.streamDescription.pointee.mFormatID)
         sourceSampleRate = format.sampleRate
         channelCount = min(Int(format.channelCount), 2)

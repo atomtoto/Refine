@@ -11,7 +11,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$@ · %2$@"
           }
         }
@@ -267,7 +267,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Après Refine%1$@ : %2$@, en %3$@."
           }
         }
@@ -623,7 +623,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Détecté : morceau faible (%1$lld LUFS), remonté vers %2$lld LUFS."
           }
         }
@@ -1019,7 +1019,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Impossible d'importer « %1$@ » : %2$@"
           }
         }
@@ -1125,7 +1125,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "La compression a supprimé tout ce qui dépasse %1$@ (source %2$@). Refine peut reconstruire ces aigus."
           }
         }
@@ -1281,7 +1281,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Malgré son format sans perte, tout est coupé au-dessus de %1$@ : c'est une source %2$@ convertie."
           }
         }
@@ -2067,7 +2067,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Volume remonté de %1$@, vers %2$lld LUFS"
           }
         }

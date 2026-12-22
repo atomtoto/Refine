@@ -19,6 +19,8 @@ final class ABPlayer {
     private(set) var isPlaying = false
     private(set) var currentTime: TimeInterval = 0
     private(set) var duration: TimeInterval = 0
+    /// Where the listener is dragging the position, until they let go and the track moves there.
+    var scrubbedTime: TimeInterval?
     private(set) var hasRestored = false
     /// Smoothed output level, 0…1.
     private(set) var level: Float = 0
@@ -193,11 +195,18 @@ final class ABPlayer {
     /// Where the track is, following the shared clock. Without one, the player's own position is the truth.
     private func playbackTime() -> TimeInterval {
         if let origin {
-            let elapsed = Self.hostTime() - origin.hostTime
-            return min(max(origin.position + elapsed, 0), duration)
+            // Until the scheduled start, the track waits at its position rather than before it.
+            let elapsed = max(Self.hostTime() - origin.hostTime, 0)
+            return min(origin.position + elapsed, duration)
         }
         guard let seconds = originalPlayer?.currentTime().seconds, seconds.isFinite else { return currentTime }
         return min(max(seconds, 0), duration)
+    }
+
+    /// The position between two updates of `currentTime`, for what is redrawn at every frame. When the updates stop,
+    /// it stops too: the system can pause the players on its own, for a call or unplugged headphones.
+    func frameTime() -> TimeInterval {
+        min(playbackTime(), currentTime + 0.25)
     }
 
     /// The clock both players are scheduled against, and the one the position follows: it never jumps back, unlike

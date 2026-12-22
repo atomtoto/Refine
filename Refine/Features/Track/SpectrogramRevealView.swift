@@ -9,8 +9,7 @@ struct SpectrogramRevealView: View {
     var preview: CGImage?
     var progress: Double?
     var cutoff: Double?
-    /// Playhead position, 0…1.
-    var playhead: Double?
+    var player: ABPlayer
     @Binding var split: Double
 
     private let nyquist = AudioReader.targetSampleRate / 2
@@ -46,14 +45,8 @@ struct SpectrogramRevealView: View {
                     cutoffMarker(cutoff, size: size)
                 }
 
-                if let playhead {
-                    Capsule()
-                        .fill(.cyan)
-                        .frame(width: 2)
-                        .shadow(color: .cyan, radius: 4)
-                        .offset(x: size.width * playhead - 1)
-                        .allowsHitTesting(false)
-                }
+                Playhead(player: player)
+                    .allowsHitTesting(false)
 
                 if canCompare {
                     compareLabels
@@ -200,5 +193,27 @@ struct SpectrogramRevealView: View {
             parts.append(String(localized: "Comparaison : \(restored) restauré"))
         }
         return parts.joined(separator: ", ")
+    }
+}
+
+/// The playback position: it glides while the track plays, and follows the deck's slider while it is dragged.
+private struct Playhead: View {
+    var player: ABPlayer
+
+    var body: some View {
+        // Paused or dragged, the position changes only when told to. Playing, every frame reads it from the clock.
+        let still = player.scrubbedTime ?? (player.isPlaying ? nil : player.currentTime)
+        if player.duration > 0, player.isPlaying || (still ?? 0) > 0 {
+            TimelineView(.animation(paused: still != nil)) { _ in
+                let fraction = CGFloat((still ?? player.frameTime()) / player.duration)
+                // Drawn rather than offset: a view can snap to whole pixels, and a line this slow would then
+                // advance in small jumps.
+                Canvas { context, size in
+                    context.addFilter(.shadow(color: .cyan, radius: 4))
+                    let line = CGRect(x: size.width * fraction - 1, y: 0, width: 2, height: size.height)
+                    context.fill(Path(roundedRect: line, cornerRadius: 1), with: .color(.cyan))
+                }
+            }
+        }
     }
 }

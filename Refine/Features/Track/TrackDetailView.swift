@@ -137,8 +137,7 @@ struct TrackDetailView: View {
                 preview: restoration?.preview?.cgImage,
                 progress: restoration.map { $0.stage == .engine ? $0.previewCoverage : 1 },
                 cutoff: analysis?.cutoffFrequency,
-                playhead: player.duration > 0 && (player.isPlaying || player.currentTime > 0)
-                    ? player.currentTime / player.duration : nil,
+                player: player,
                 split: $split)
         }
     }

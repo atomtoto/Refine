@@ -3,7 +3,8 @@ import SwiftUI
 /// Floating transport: play/pause, position, and the instant A/B switch.
 struct PlayerDeck: View {
     @Bindable var player: ABPlayer
-    @State private var scrubbing: TimeInterval?
+
+    private var position: TimeInterval { player.scrubbedTime ?? player.currentTime }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -32,21 +33,21 @@ struct PlayerDeck: View {
                 VStack(spacing: 2) {
                     Slider(
                         value: Binding(
-                            get: { scrubbing ?? player.currentTime },
-                            set: { scrubbing = $0 }),
+                            get: { position },
+                            set: { player.scrubbedTime = $0 }),
                         in: 0...max(player.duration, 0.1)
                     ) { editing in
-                        if !editing, let target = scrubbing {
+                        if !editing, let target = player.scrubbedTime {
                             player.seek(to: target)
-                            scrubbing = nil
+                            player.scrubbedTime = nil
                         }
                     }
                     .accessibilityLabel("Position")
 
                     HStack {
-                        Text((scrubbing ?? player.currentTime).playbackTime)
+                        Text(position.playbackTime)
                         Spacer()
-                        Text("-" + (player.duration - (scrubbing ?? player.currentTime)).playbackTime)
+                        Text("-" + (player.duration - position).playbackTime)
                     }
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.secondary)

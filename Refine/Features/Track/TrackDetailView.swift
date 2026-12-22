@@ -66,9 +66,8 @@ struct TrackDetailView: View {
         .toolbar { toolbarContent }
         .sheet(isPresented: $showingSettings) {
             RestoreSettingsView(settings: settings, analysis: analysis) { newSettings in
-                track.settings = newSettings
                 settings = newSettings
-                processor.restore(track)
+                processor.restore(track, with: newSettings)
             }
             .platformSheetSizing()
         }
@@ -87,7 +86,7 @@ struct TrackDetailView: View {
         }
         .task(id: MediaKey(
             analysis: track.analysisData, restoredAnalysis: track.restoredAnalysisData,
-            settings: track.settingsData, restoredAt: track.restoredAt)) {
+            restoredAt: track.restoredAt)) {
             await loadMedia()
         }
         .onDisappear { player.stop() }
@@ -178,7 +177,7 @@ struct TrackDetailView: View {
                 } else {
                     VStack(spacing: 12) {
                         Button {
-                            processor.restore(track)
+                            processor.restore(track, with: settings)
                         } label: {
                             Label(
                                 settings.engine.rebuildsHighs
@@ -230,7 +229,6 @@ struct TrackDetailView: View {
     private struct MediaKey: Hashable {
         var analysis: Data?
         var restoredAnalysis: Data?
-        var settings: Data?
         var restoredAt: Date?
     }
 

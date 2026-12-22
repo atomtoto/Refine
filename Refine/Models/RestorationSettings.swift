@@ -175,3 +175,18 @@ extension RestorationSettings {
         if !engine.isAvailable { engine = .signal }
     }
 }
+
+extension RestorationSettings {
+    private static let lastUsedKey = "lastRestorationSettings"
+
+    /// The settings of the latest restoration, on any track.
+    static func lastUsed(in defaults: UserDefaults = .standard) -> RestorationSettings {
+        guard let data = defaults.data(forKey: lastUsedKey) else { return RestorationSettings() }
+        return (try? JSONDecoder().decode(Self.self, from: data)) ?? RestorationSettings()
+    }
+
+    func saveAsLastUsed(in defaults: UserDefaults = .standard) {
+        guard let data = try? JSONEncoder().encode(self) else { return }
+        defaults.set(data, forKey: Self.lastUsedKey)
+    }
+}

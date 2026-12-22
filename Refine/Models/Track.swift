@@ -41,8 +41,12 @@ extension Track {
         set { save(newValue, into: \.restoredAnalysisData) }
     }
 
+    /// A restored track keeps the settings it was restored with; until then, it follows the last ones used.
     var settings: RestorationSettings {
-        get { decode(RestorationSettings.self, from: settingsData) ?? RestorationSettings() }
+        get {
+            guard isRestored else { return .lastUsed() }
+            return decode(RestorationSettings.self, from: settingsData) ?? RestorationSettings()
+        }
         set { save(newValue, into: \.settingsData) }
     }
 

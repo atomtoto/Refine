@@ -94,10 +94,12 @@ final class TrackProcessor {
 
     func isRestoring(_ track: Track) -> Bool { restorations[track.id] != nil }
 
-    func restore(_ track: Track) {
+    /// The settings are remembered twice: by the track, and as the starting point of the next ones.
+    func restore(_ track: Track, with settings: RestorationSettings) {
         guard let analysis = track.analysis, restorations[track.id] == nil else { return }
         let id = track.id
-        let settings = track.settings
+        track.settings = settings
+        settings.saveAsLastUsed()
         let finalName = TrackFiles.exportName(
             title: track.title, artist: track.artist, fileExtension: settings.exportFormat.fileExtension)
         let workingURL = track.directory.appending(path: "restoring.\(settings.exportFormat.fileExtension)")

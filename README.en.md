@@ -22,6 +22,7 @@ Refine is an iOS and macOS app that enhances and restores the quality of the mus
   - **Punch**: gives a master squashed by the limiter its dynamics back (three-band transient shaper);
   - **Level and peaks**: raises a weak master towards −14 LUFS, with a true-peak limiter at −1 dBTP.
 - **Intensity** (Subtle, Balanced, Intense): scales the automatic corrections; “Balanced” corrects what the measurements justify.
+- **Remembered settings**: a new track starts from the last settings you used; a restored track keeps its own.
 - **Export** 16-bit / 44.1 kHz with TPDF dither: ALAC, WAV, or AAC 256 kbps (the format Apple Music and AirPods use).
 - **Comparison**: before/after spectrogram with a draggable divider, A/B listening in sync without gaps and at equal loudness, so the louder version doesn’t win for the wrong reason. Playback goes through `AVPlayer`: on iPhone, with AirPods, Spatial Audio (spatialised stereo, head tracking) is set in Control Center, and the track appears in “Listening Now” and on the Lock Screen; on the Mac, it appears in Control Center and the keyboard’s playback keys drive it.
 - **Mac version**: the same app, the same code (one multiplatform target), a native window, drag and drop plus double-clicking an audio file in the Finder, ⌘, for Settings, and “Save” going through the Mac’s save panel. Live Activities and the icon choice stay iPhone-only.

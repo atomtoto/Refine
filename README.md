@@ -28,6 +28,7 @@ Refine est une app iOS et macOS qui améliore et restaure la qualité de la musi
   - **Volume et crêtes** : remonte un master trop faible vers −14 LUFS, avec un limiteur true peak à −1 dBTP.
 - **Intensité** (Subtil, Équilibré, Intense) : dose les corrections automatiques ; « Équilibré » corrige ce que les
   mesures justifient.
+- **Réglages mémorisés** : un nouveau morceau reprend les derniers réglages utilisés ; un morceau restauré garde les siens.
 - **Export** 16 bits / 44,1 kHz avec dither TPDF : ALAC, WAV, ou AAC 256 kbps (le format d'Apple Music et des AirPods).
 - **Comparaison** : spectrogramme avant/après avec séparateur glissable, écoute A/B synchronisée sans coupure et à volume égal, pour que la version la plus forte ne paraisse pas meilleure à tort. La lecture passe par `AVPlayer` : sur iPhone, avec des AirPods, l'audio spatial (stéréo spatialisée, suivi de la tête) se règle depuis le centre de contrôle, et le morceau apparaît dans « À l'écoute » et sur l'écran verrouillé ; sur Mac, il apparaît dans le centre de contrôle et les touches de lecture du clavier le pilotent.
 - **Version Mac** : même app, même code (une cible multiplateforme), fenêtre native, glisser-déposer et double-clic d'un fichier audio dans le Finder, raccourci ⌘, pour les Réglages, « Enregistrer » qui passe par le panneau de sauvegarde du Mac. Les activités en direct et le choix de l'icône restent propres à l'iPhone.

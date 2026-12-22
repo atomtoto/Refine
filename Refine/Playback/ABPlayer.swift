@@ -40,11 +40,13 @@ final class ABPlayer {
     @ObservationIgnored private var origin: (hostTime: TimeInterval, position: TimeInterval)?
     /// Playback was asked for before the track could start: the next `load` starts it.
     @ObservationIgnored private var waitsToPlay = false
+    /// An interruption stopped the track, and nothing was asked for since: it can go on when the interruption ends.
+    @ObservationIgnored private var wasInterrupted = false
     @ObservationIgnored private var envelopes: (original: [Float], restored: [Float]) = ([], [])
     @ObservationIgnored private var timeObserver: Any?
     /// Registration tokens: `nonisolated` so the `deinit` can hand them back, touched on the main actor otherwise.
     @ObservationIgnored nonisolated(unsafe) private var itemObservers: [NSObjectProtocol] = []
-    @ObservationIgnored nonisolated(unsafe) private var routeObservers: [NSObjectProtocol] = []
+    @ObservationIgnored nonisolated(unsafe) private var sessionObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var commandTargets: [(MPRemoteCommand, Any)] = []
     @ObservationIgnored private var nowPlaying: [String: Any] = [:]
     @ObservationIgnored private var fade: Task<Void, Never>?
@@ -58,16 +60,38 @@ final class ABPlayer {
         // `AVAudioSession` announces it.
         let center = NotificationCenter.default
         for name in [AVAudioSession.routeChangeNotification, AVAudioSession.spatialPlaybackCapabilitiesChangedNotification] {
-            routeObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { @Sendable [weak self] _ in
+            sessionObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { @Sendable [weak self] _ in
                 Task { @MainActor in self?.updateRoute() }
             })
         }
+        // The system also stops the players on its own, without a word to them: headphones unplugged, a call.
+        sessionObservers.append(center.addObserver(
+            forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
+        ) { @Sendable [weak self] notification in
+            let reason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            guard reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
+            MainActor.assumeIsolated { self?.outputDisconnected() }
+        })
+        sessionObservers.append(center.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+        ) { @Sendable [weak self] notification in
+            let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            let options = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+            let shouldResume = AVAudioSession.InterruptionOptions(rawValue: options).contains(.shouldResume)
+            MainActor.assumeIsolated {
+                switch type.flatMap(AVAudioSession.InterruptionType.init(rawValue:)) {
+                case .began: self?.interruptionBegan()
+                case .ended: self?.interruptionEnded(shouldResume: shouldResume)
+                default: break
+                }
+            }
+        })
         #endif
     }
 
     deinit {
         // An observer added by block keeps its registration until it is removed.
-        for observer in routeObservers + itemObservers {
+        for observer in sessionObservers + itemObservers {
             NotificationCenter.default.removeObserver(observer)
         }
     }
@@ -147,6 +171,7 @@ final class ABPlayer {
 
     func play() {
         guard let originalPlayer, originalPlayer.currentItem?.status == .readyToPlay else { return }
+        wasInterrupted = false
         guard activateAudioSession() else { return }
         updateRoute()
         if currentTime >= duration - 0.05 { currentTime = 0 }
@@ -162,6 +187,7 @@ final class ABPlayer {
         players.forEach { $0.pause() }
         origin = nil
         waitsToPlay = false
+        wasInterrupted = false
         isPlaying = false
         level = 0
         publishNowPlaying()
@@ -171,6 +197,7 @@ final class ABPlayer {
         players.forEach { $0.pause() }
         origin = nil
         waitsToPlay = false
+        wasInterrupted = false
         isPlaying = false
         currentTime = 0
         level = 0
@@ -204,7 +231,7 @@ final class ABPlayer {
     }
 
     /// The position between two updates of `currentTime`, for what is redrawn at every frame. When the updates stop,
-    /// it stops too: the system can pause the players on its own, for a call or unplugged headphones.
+    /// it stops too: the system stops the players before it says so.
     func frameTime() -> TimeInterval {
         min(playbackTime(), currentTime + 0.25)
     }
@@ -255,6 +282,31 @@ final class ABPlayer {
         isSpatialAudioEnabled = outputs.contains { $0.isSpatialAudioEnabled }
         #endif
     }
+
+    #if os(iOS)
+    /// The system has already stopped the players: the track is where they stopped, not where the clock went on to.
+    private func pauseWithSystem() {
+        origin = nil
+        pause()
+    }
+
+    /// Headphones unplugged or disconnected: the music doesn't go on by itself through the speaker.
+    private func outputDisconnected() {
+        wasInterrupted = false
+        if isPlaying { pauseWithSystem() }
+    }
+
+    private func interruptionBegan() {
+        guard isPlaying else { return }
+        pauseWithSystem()
+        wasInterrupted = true
+    }
+
+    private func interruptionEnded(shouldResume: Bool) {
+        if wasInterrupted, shouldResume { play() }
+        wasInterrupted = false
+    }
+    #endif
 
     /// How far ahead the players are told to start, so each has time to seek there.
     private static let startLead = 0.1

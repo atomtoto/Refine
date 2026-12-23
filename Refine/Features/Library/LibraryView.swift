@@ -13,7 +13,7 @@ struct LibraryView: View {
     @State private var showingSettings = false
     @State private var exporting: ExportedFile?
 
-    private static let importableTypes: [UTType] = [.mp3, .audio, .mpeg4Audio, .wav, .aiff]
+    static let importableTypes: [UTType] = [.mp3, .audio, .mpeg4Audio, .wav, .aiff]
         + [UTType("org.xiph.flac")].compactMap { $0 }
 
     private var filteredTracks: [Track] {
@@ -83,6 +83,11 @@ struct LibraryView: View {
             // A file opened from the Finder (or another app) lives outside the sandbox: `importFiles` reads it
             // through its security-scoped URL and copies it into Refine's own storage.
             importFiles([url])
+        }
+        // On iPad, a list with rows refuses what comes from another app: only the track page takes it then.
+        .dropDestination(for: DroppedAudio.self) { files, _ in
+            importFiles(files.map(\.url))
+            files.forEach { $0.discard() }
         }
         .task { processor.resumeInterruptedWork(tracks) }
         .alert(

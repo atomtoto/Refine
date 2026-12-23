@@ -48,6 +48,18 @@ enum TrackFiles {
         return folder.appending(path: name)
     }
 
+    /// Copies a dropped file under its own name, the title of a track without tags. It waits for its import next to
+    /// the exports, so that the next launch deletes it if this one quits before.
+    static func copyDroppedFile(at source: URL) throws -> URL {
+        let scoped = source.startAccessingSecurityScopedResource()
+        defer { if scoped { source.stopAccessingSecurityScopedResource() } }
+        let copy = try newExport(named: source.lastPathComponent)
+        try FileManager.default.copyItem(at: source, to: copy)
+        // A file locked in the Finder gives a locked copy, which nothing could delete.
+        try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: copy.path(percentEncoded: false))
+        return copy
+    }
+
     /// Deletes the copies made for the exports of a previous launch.
     static func removeExports() {
         try? FileManager.default.removeItem(at: exports)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Floating transport: play/pause, position, and the instant A/B switch.
+/// Floating transport: play/pause, position, the instant A/B switch, and the singer's level.
 struct PlayerDeck: View {
     @Bindable var player: ABPlayer
 
@@ -53,6 +53,30 @@ struct PlayerDeck: View {
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 }
+
+                if VoiceReducer.isAvailable {
+                    Toggle(isOn: $player.isVoiceReduced) {
+                        Label("Retirer la voix", systemImage: "music.microphone")
+                            .symbolEffect(.pulse, isActive: player.isVoiceChanging)
+                    }
+                    .toggleStyle(.button)
+                    .labelStyle(.iconOnly)
+                    .buttonBorderShape(.circle)
+                    .help("Retirer la voix")
+                    .platformSensoryFeedback(.selection, trigger: player.isVoiceReduced)
+                }
+            }
+
+            if player.isVoiceReduced {
+                Slider(value: $player.voiceLevel, in: 0...1) {
+                    Text("Voix")
+                } minimumValueLabel: {
+                    Image(systemName: "microphone.slash").accessibilityHidden(true)
+                } maximumValueLabel: {
+                    Image(systemName: "music.microphone").accessibilityHidden(true)
+                }
+                .foregroundStyle(.secondary)
+                .accessibilityValue(Text(player.voiceLevel, format: .percent.precision(.fractionLength(0))))
             }
 
             if player.hasRestored, player.isLoudnessMatched {
@@ -81,5 +105,6 @@ struct PlayerDeck: View {
         }
         .padding(16)
         .glassEffect(.regular, in: .rect(cornerRadius: 30))
+        .animation(.default, value: player.isVoiceReduced)
     }
 }

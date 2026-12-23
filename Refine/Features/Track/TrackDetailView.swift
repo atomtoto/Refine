@@ -20,6 +20,8 @@ struct TrackDetailView: View {
     @State private var analysis: AudioAnalysis?
     @State private var restoredAnalysis: AudioAnalysis?
     @State private var settings: RestorationSettings
+    /// What the player holds, to leave it alone when only the rest of the page changes.
+    @State private var loadedFiles: LoadedFiles?
 
     private var restoration: TrackProcessor.RestorationState? { processor.restorations[track.id] }
 
@@ -46,6 +48,12 @@ struct TrackDetailView: View {
                     }
                     spectrumSection
                     actions
+                    if player.isVoiceReduced, analysis != nil, restoration == nil {
+                        // To the percent shown. Another level, format or version of the song makes another file.
+                        let level = (Double(player.voiceLevel) * 100).rounded() / 100
+                        VoicelessExportView(track: track, format: settings.exportFormat, voiceLevel: level, exporting: $exporting)
+                            .id(VoicelessKey(level: level, format: settings.exportFormat, restoredAt: track.restoredAt))
+                    }
                 }
             }
             .padding()
@@ -53,6 +61,7 @@ struct TrackDetailView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollEdgeEffectStyle(.soft, for: .all)
+        .defaultScrollAnchor(.bottom, for: .sizeChanges)
         .background { LivingBackground(colors: palette, level: player.level) }
         .safeAreaInset(edge: .bottom) {
             PlayerDeck(player: player)
@@ -90,6 +99,11 @@ struct TrackDetailView: View {
             await loadMedia()
         }
         .onDisappear { player.stop() }
+        .onChange(of: player.voiceFailure) { _, failure in
+            guard let failure else { return }
+            processor.lastError = failure
+            player.voiceFailure = nil
+        }
         .platformSensoryFeedback(.success, trigger: track.restoredAt)
         .platformExportPanel($exporting)
     }
@@ -145,20 +159,9 @@ struct TrackDetailView: View {
     @ViewBuilder
     private var actions: some View {
         if let restoration {
-            VStack(spacing: 12) {
-                ProgressView(value: restoration.fraction) {
-                    Label(restoration.title, systemImage: restoration.systemImage)
-                        .contentTransition(.symbolEffect(.replace))
-                        .symbolEffect(.pulse)
-                } currentValueLabel: {
-                    Text(restoration.fraction.formatted(.percent.precision(.fractionLength(0))))
-                        .monospacedDigit()
-                }
-                Button("Annuler", role: .cancel) { processor.cancelRestoration(track) }
-                    .buttonStyle(.glass)
+            ProgressCard(title: restoration.title, systemImage: restoration.systemImage, fraction: restoration.fraction) {
+                processor.cancelRestoration(track)
             }
-            .padding(20)
-            .glassEffect(.regular, in: .rect(cornerRadius: 28))
         } else if analysis != nil {
             GlassEffectContainer {
                 if let restoredURL = track.restoredURL {
@@ -225,6 +228,18 @@ struct TrackDetailView: View {
         return renderer.platformImage
     }
 
+    private struct VoicelessKey: Hashable {
+        var level: Double
+        var format: RestorationSettings.ExportFormat
+        var restoredAt: Date?
+    }
+
+    private struct LoadedFiles: Hashable {
+        var restored: URL?
+        /// A track restored again can keep the same file name.
+        var restoredAt: Date?
+    }
+
     private struct MediaKey: Hashable {
         var analysis: Data?
         var restoredAnalysis: Data?
@@ -238,17 +253,23 @@ struct TrackDetailView: View {
         originalSpectrogram = PlatformImage(contentsOfFile: track.originalSpectrogramURL.path(percentEncoded: false))
         restoredSpectrogram = track.isRestored ? PlatformImage(contentsOfFile: track.restoredSpectrogramURL.path(percentEncoded: false)) : nil
         // The deck plays every track, analyzed or not; the analysis only decides what else the page shows.
+        let files = LoadedFiles(restored: track.restoredURL, restoredAt: track.restoredAt)
+        let areNew = files != loadedFiles
         let wasPlaying = player.isPlaying
         let position = player.currentTime
-        do {
-            try await player.load(original: track.originalURL, restored: track.restoredURL)
-        } catch {
-            return
+        if areNew {
+            do {
+                try await player.load(original: track.originalURL, restored: track.restoredURL)
+            } catch {
+                return
+            }
+            loadedFiles = files
         }
         player.setNowPlaying(title: track.title, artist: track.artist, artwork: nowPlayingArtwork)
         player.matchLoudness(
             original: analysis?.loudness?.integrated,
             restored: restoredAnalysis?.loudness?.integrated)
+        guard areNew else { return }
         if track.isRestored { player.source = .restored }
         player.seek(to: position)
         if wasPlaying { player.play() }

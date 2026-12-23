@@ -36,10 +36,27 @@ enum TrackFiles {
         }
     }
 
+    /// Copies made for an export live here until they are saved or shared.
+    private static var exports: URL {
+        URL.temporaryDirectory.appending(path: "Exports", directoryHint: .isDirectory)
+    }
+
+    /// Where to write a copy made for an export, under the very name it will be shared with.
+    static func newExport(named name: String) throws -> URL {
+        let folder = exports.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appending(path: name)
+    }
+
+    /// Deletes the copies made for the exports of a previous launch.
+    static func removeExports() {
+        try? FileManager.default.removeItem(at: exports)
+    }
+
     /// A file name safe for sharing, e.g. "Artist – Title (Refine).m4a".
-    static func exportName(title: String, artist: String?, fileExtension: String) -> String {
+    static func exportName(title: String, artist: String?, note: String = "Refine", fileExtension: String) -> String {
         let base = [artist, title].compactMap { $0 }.joined(separator: " – ")
         let safe = base.components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>")).joined(separator: "-")
-        return "\(safe.prefix(120)) (Refine).\(fileExtension)"
+        return "\(safe.prefix(120)) (\(note)).\(fileExtension)"
     }
 }

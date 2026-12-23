@@ -563,6 +563,26 @@
         }
       }
     },
+    "Créer une version avec %@ de voix" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a version with %@ vocals"
+          }
+        }
+      }
+    },
+    "Créer une version sans la voix" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a version without vocals"
+          }
+        }
+      }
+    },
     "Débit" : {
       "localizations" : {
         "en" : {
@@ -785,6 +805,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export"
+          }
+        }
+      }
+    },
+    "Exporter avec %@ de voix" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export with %@ vocals"
+          }
+        }
+      }
+    },
+    "Exporter sans la voix" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export without vocals"
           }
         }
       }
@@ -1157,6 +1197,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restoration failed: %@"
+          }
+        }
+      }
+    },
+    "La voix de ce morceau ne peut pas être isolée sur cet appareil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This song's vocals can't be isolated on this device."
           }
         }
       }
@@ -1767,6 +1817,16 @@
         }
       }
     },
+    "Retirer la voix" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove vocals"
+          }
+        }
+      }
+    },
     "Rien à corriger sur ce morceau." : {
       "localizations" : {
         "en" : {
@@ -1813,6 +1873,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No reconstruction"
+          }
+        }
+      }
+    },
+    "sans voix" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no vocals"
           }
         }
       }
@@ -1977,6 +2047,16 @@
         }
       }
     },
+    "Traitement de la voix…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Processing vocals…"
+          }
+        }
+      }
+    },
     "Traitement du signal" : {
       "localizations" : {
         "en" : {
@@ -2013,6 +2093,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vocals brought forward by %@"
+          }
+        }
+      }
+    },
+    "voix baissée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lowered vocals"
           }
         }
       }

@@ -5,7 +5,7 @@ import Observation
 /// Plays the original and the restored file in lockstep, so switching between them is instant and
 /// stays on the same beat.
 ///
-/// Each version has its own `AVPlayer`, both started together; switching crossfades their
+/// Each version has its own `AVPlayer`, both started together (`PlayerPair`); switching crossfades their
 /// volumes. Playing through `AVPlayer` (rather than an audio engine) is what lets the system offer Spatial
 /// Audio — stereo spatialisation and head tracking — in Control Center with AirPods, and the app publishes
 /// itself as Now Playing for the lock screen (iOS), the Control Center and the Mac's playback keys.
@@ -33,16 +33,34 @@ final class ABPlayer {
     var source: Source = .original {
         didSet { if source != oldValue { crossfade() } }
     }
+    /// Whether the singer is turned down, in both versions, to `voiceLevel`.
+    var isVoiceReduced = false {
+        didSet { if isVoiceReduced != oldValue { matchVoiceStage() } }
+    }
+    /// How much of the voice stays while it is turned down, from 0 (none) to 1 (all of it).
+    var voiceLevel: Float = 0 {
+        didSet {
+            pair?.setVoiceLevel(voiceLevel)
+            incoming?.setVoiceLevel(voiceLevel)
+        }
+    }
+    /// Whether the switch was just changed, and the music hasn't followed yet.
+    private(set) var isVoiceChanging = false
+    /// Why the singer couldn't be turned down.
+    var voiceFailure: String?
 
-    @ObservationIgnored private var originalPlayer: AVPlayer?
-    @ObservationIgnored private var restoredPlayer: AVPlayer?
+    @ObservationIgnored private var files: (original: URL, restored: URL?)?
+    @ObservationIgnored private var pair: PlayerPair?
+    /// The pair about to take over from `pair`, and how much of the sound comes from it.
+    @ObservationIgnored private var incoming: PlayerPair?
+    @ObservationIgnored private var incomingShare: Float = 0
+    @ObservationIgnored private var handover: Task<Void, Never>?
     /// When the track starts, and from where: the position follows this clock rather than either player's.
     @ObservationIgnored private var origin: (hostTime: TimeInterval, position: TimeInterval)?
-    /// Playback was asked for before the track could start: the next `load` starts it.
-    @ObservationIgnored private var waitsToPlay = false
     /// An interruption stopped the track, and nothing was asked for since: it can go on when the interruption ends.
     @ObservationIgnored private var wasInterrupted = false
     @ObservationIgnored private var envelopes: (original: [Float], restored: [Float]) = ([], [])
+    @ObservationIgnored private var envelopeReading: Task<Void, Never>?
     @ObservationIgnored private var timeObserver: Any?
     /// Registration tokens: `nonisolated` so the `deinit` can hand them back, touched on the main actor otherwise.
     @ObservationIgnored nonisolated(unsafe) private var itemObservers: [NSObjectProtocol] = []
@@ -100,55 +118,60 @@ final class ABPlayer {
 
     func load(original: URL, restored: URL?) async throws {
         stop()
-        removeTimeObserver()
-
-        let (originalPlayer, originalDuration) = try await Self.makePlayer(url: original)
-        var restoredPlayer: AVPlayer?
-        if let restored { restoredPlayer = try await Self.makePlayer(url: restored).player }
-        self.originalPlayer = originalPlayer
-        self.restoredPlayer = restoredPlayer
-        duration = originalDuration
+        let files = (original: original, restored: restored)
+        let next = try await makePair(from: files)
+        // Players still being brought in are for the files before.
+        handover?.cancel()
+        handover = nil
+        isVoiceChanging = false
+        self.files = files
+        duration = next.duration
         currentTime = min(currentTime, duration)
-        hasRestored = restoredPlayer != nil
+        hasRestored = next.hasRestored
         // The picker only offers the versions this track has: a track with no restoration plays the original.
         if !hasRestored { source = .original }
-        // Both versions must be here before the mix reads them, or the fades would hit a `nil` player.
-        applyVolumes(restoredMix: hasRestored && source == .restored ? 1 : 0)
+        restoredMix = source == .restored ? 1 : 0
+        adopt(next)
+        readEnvelopes(of: files)
+        // The switch may have changed while the files were loading.
+        matchVoiceStage()
+    }
+
+    /// The players asked for. When the voice can't be isolated, the files play as they are and the switch goes back.
+    private func makePair(from files: (original: URL, restored: URL?)) async throws -> PlayerPair {
+        if isVoiceReduced {
+            do {
+                return try await PlayerPair(original: files.original, restored: files.restored, voiceLevel: voiceLevel)
+            } catch let error as VoiceReducerError {
+                isVoiceReduced = false
+                voiceFailure = error.localizedDescription
+            }
+        }
+        return try await PlayerPair(original: files.original, restored: files.restored, voiceLevel: nil)
+    }
+
+    /// Makes a pair the one that plays, and lets go of the one before.
+    private func adopt(_ next: PlayerPair) {
+        removeObservers()
+        pair?.pause()
+        pair = next
+        incoming = nil
+        incomingShare = 0
+        next.setVoiceLevel(voiceLevel)
+        applyVolumes()
+        if !isPlaying { next.seek(to: currentTime) }
 
         let interval = CMTime(value: 1, timescale: 20)
-        timeObserver = originalPlayer.addPeriodicTimeObserver(forInterval: interval, queue: .main) { @Sendable [weak self] _ in
+        timeObserver = next.leader.addPeriodicTimeObserver(forInterval: interval, queue: .main) { @Sendable [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
-        if let item = originalPlayer.currentItem {
+        if let item = next.leader.currentItem {
             itemObservers.append(NotificationCenter.default.addObserver(
                 forName: AVPlayerItem.didPlayToEndTimeNotification, object: item, queue: .main
             ) { @Sendable [weak self] _ in
                 Task { @MainActor in self?.stop() }
             })
         }
-
-        // The background breathes with the music: levels read ahead of time, off the main actor.
-        let originalEnvelope = await Self.envelope(of: original)
-        let restoredEnvelope = if let restored { await Self.envelope(of: restored) } else { [Float]() }
-        envelopes = (originalEnvelope, restoredEnvelope)
-        startIfWaiting()
-    }
-
-    /// A player whose item is ready, so it can be started at a precise time.
-    private static func makePlayer(url: URL) async throws -> (player: AVPlayer, duration: TimeInterval) {
-        let asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
-        let duration = try await asset.load(.duration).seconds
-        let item = AVPlayerItem(asset: asset)
-        // Stereo is eligible for spatialisation too, not only multichannel.
-        item.allowedAudioSpatializationFormats = .monoStereoAndMultichannel
-        let player = AVPlayer(playerItem: item)
-        player.automaticallyWaitsToMinimizeStalling = false
-        // Local files are ready within a few frames.
-        for _ in 0..<250 where item.status == .unknown {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        if item.status != .readyToPlay { throw item.error ?? CocoaError(.fileReadCorruptFile) }
-        return (player, duration.isFinite ? duration : 0)
     }
 
     /// Describes the track for Now Playing (lock screen, Control Center).
@@ -170,23 +193,22 @@ final class ABPlayer {
     }
 
     func play() {
-        guard let originalPlayer, originalPlayer.currentItem?.status == .readyToPlay else { return }
+        guard pair != nil else { return }
         wasInterrupted = false
         guard activateAudioSession() else { return }
         updateRoute()
         if currentTime >= duration - 0.05 { currentTime = 0 }
         isPlaying = true
-        // An item still loading from disk can't be told where to start yet: `load` starts it, once it is ready.
-        if !start(at: currentTime) { waitsToPlay = true }
+        start(at: currentTime)
         registerRemoteCommands()
         publishNowPlaying()
     }
 
     func pause() {
         currentTime = playbackTime()
-        players.forEach { $0.pause() }
+        endHandover()
+        pair?.pause()
         origin = nil
-        waitsToPlay = false
         wasInterrupted = false
         isPlaying = false
         level = 0
@@ -194,9 +216,9 @@ final class ABPlayer {
     }
 
     func stop() {
-        players.forEach { $0.pause() }
+        endHandover()
+        pair?.pause()
         origin = nil
-        waitsToPlay = false
         wasInterrupted = false
         isPlaying = false
         currentTime = 0
@@ -207,26 +229,30 @@ final class ABPlayer {
 
     func seek(to time: TimeInterval) {
         currentTime = min(max(time, 0), duration)
-        // An item still loading can't be moved there yet: `load` starts it where the seek asked.
+        endHandover()
         if isPlaying {
-            if !start(at: currentTime) { waitsToPlay = true }
+            start(at: currentTime)
         } else {
-            let target = CMTime(seconds: currentTime, preferredTimescale: 44_100)
-            players.forEach { $0.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero) }
+            pair?.seek(to: currentTime)
         }
         publishNowPlaying()
     }
 
-    private var players: [AVPlayer] { [originalPlayer, restoredPlayer].compactMap { $0 } }
+    /// Starts the players at `position`, a moment from now.
+    private func start(at position: TimeInterval) {
+        guard let pair else { return }
+        let hostTime = Self.hostTime() + pair.startLead
+        origin = (hostTime, position)
+        pair.start(at: position, heardAt: hostTime)
+    }
 
     /// Where the track is, following the shared clock. Without one, the player's own position is the truth.
-    private func playbackTime() -> TimeInterval {
+    private func playbackTime(at hostTime: TimeInterval = hostTime()) -> TimeInterval {
         if let origin {
             // Until the scheduled start, the track waits at its position rather than before it.
-            let elapsed = max(Self.hostTime() - origin.hostTime, 0)
-            return min(origin.position + elapsed, duration)
+            return min(origin.position + max(hostTime - origin.hostTime, 0), duration)
         }
-        guard let seconds = originalPlayer?.currentTime().seconds, seconds.isFinite else { return currentTime }
+        guard let seconds = pair?.leader.currentTime().seconds, seconds.isFinite else { return currentTime }
         return min(max(seconds, 0), duration)
     }
 
@@ -248,8 +274,8 @@ final class ABPlayer {
         updateLevel()
     }
 
-    private func removeTimeObserver() {
-        if let timeObserver { originalPlayer?.removeTimeObserver(timeObserver) }
+    private func removeObservers() {
+        if let timeObserver { pair?.leader.removeTimeObserver(timeObserver) }
         timeObserver = nil
         itemObservers.forEach { NotificationCenter.default.removeObserver($0) }
         itemObservers = []
@@ -308,45 +334,57 @@ final class ABPlayer {
     }
     #endif
 
-    /// How far ahead the players are told to start, so each has time to seek there.
-    private static let startLead = 0.1
+    // MARK: - Voice
 
-    /// Starts the players at `position`; `false` until they are loaded enough to be told where. Only the version
-    /// being heard matters (the crossfade silences the other), so one frame of drift between the two is inaudible.
-    private func start(at position: TimeInterval) -> Bool {
-        // The item may still be loading this track from disk: its rate stays at 0 until it can play.
-        let ready = players.filter { $0.currentItem?.status == .readyToPlay }
-        guard !ready.isEmpty else { return false }
-        let when = CMTime(seconds: position, preferredTimescale: 44_100)
-        #if os(iOS)
-        // Both start at one host time, a tenth of a second from now, so each can seek there in time.
-        let hostTime = CMClockGetTime(CMClockGetHostTimeClock())
-            + CMTime(seconds: Self.startLead, preferredTimescale: 1_000_000)
-        origin = (hostTime.seconds, position)
-        for player in ready {
-            player.setRate(1, time: when, atHostTime: hostTime)
-        }
-        #else
-        // The Mac ignores a host time: the players start together as soon as each has sought, and the position
-        // follows the clock from here.
-        origin = (Self.hostTime(), position)
-        for player in ready {
-            player.seek(to: when, toleranceBefore: .zero, toleranceAfter: .zero) { @Sendable [weak self] _ in
-                Task { @MainActor in
-                    guard self?.isPlaying == true else { return }
-                    player.play()
+    /// Brings in players with or without the voice stage, until the ones playing are the ones asked for.
+    private func matchVoiceStage() {
+        guard handover == nil, pair?.reducesVoice == !isVoiceReduced else { return }
+        isVoiceChanging = true
+        handover = Task { [weak self] in
+            while let self, let files, let pair, pair.reducesVoice != isVoiceReduced {
+                do {
+                    let next = try await makePair(from: files)
+                    guard !Task.isCancelled else { return }
+                    await handOver(to: next)
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    isVoiceReduced = pair.reducesVoice
+                    voiceFailure = error.localizedDescription
                 }
             }
+            guard !Task.isCancelled else { return }
+            self?.handover = nil
+            self?.isVoiceChanging = false
         }
-        #endif
-        return true
     }
 
-    /// The players are ready at last: start them where playback was asked to go.
-    private func startIfWaiting() {
-        guard waitsToPlay, start(at: currentTime) else { return }
-        waitsToPlay = false
-        publishNowPlaying()
+    /// Setting up the voice stage on players that are running would silence them for a moment. New ones start unheard
+    /// on the same clock instead, and take over once their sound is there: the music goes on, only the singer fades.
+    private func handOver(to next: PlayerPair) async {
+        guard isPlaying else { return adopt(next) }
+        incoming = next
+        next.setVoiceLevel(voiceLevel)
+        applyVolumes()
+        let hostTime = Self.hostTime() + next.startLead
+        next.start(at: playbackTime(at: hostTime), heardAt: hostTime)
+        try? await Task.sleep(for: .seconds(next.startLead + 0.05))
+
+        let steps = 16
+        for step in 1...steps {
+            // Paused or moved in the meantime: the new pair already has the track.
+            guard incoming === next else { return }
+            incomingShare = Float(step) / Float(steps)
+            applyVolumes()
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+        endHandover()
+        // They may have reached the end of the track before anyone listened for it.
+        if isPlaying, next.leader.currentTime().seconds >= duration - 0.01 { stop() }
+    }
+
+    /// Lets the pair being brought in have the track at once, for a change it couldn't follow.
+    private func endHandover() {
+        if let incoming { adopt(incoming) }
     }
 
     // MARK: - A/B
@@ -361,7 +399,7 @@ final class ABPlayer {
             trims = (1, 1)
             isLoudnessMatched = false
         }
-        applyVolumes(restoredMix: restoredMix)
+        applyVolumes()
     }
 
     private func crossfade() {
@@ -372,16 +410,17 @@ final class ABPlayer {
             let steps = 8
             for step in 1...steps {
                 guard !Task.isCancelled else { return }
-                self?.applyVolumes(restoredMix: from + (target - from) * Float(step) / Float(steps))
+                self?.restoredMix = from + (target - from) * Float(step) / Float(steps)
+                self?.applyVolumes()
                 try? await Task.sleep(for: .milliseconds(4))
             }
         }
     }
 
-    private func applyVolumes(restoredMix: Float) {
-        self.restoredMix = restoredMix
-        restoredPlayer?.volume = restoredMix * trims.restored
-        originalPlayer?.volume = (1 - restoredMix) * trims.original
+    private func applyVolumes() {
+        let original = (1 - restoredMix) * trims.original, restored = restoredMix * trims.restored
+        pair?.setVolumes(original: original * (1 - incomingShare), restored: restored * (1 - incomingShare))
+        incoming?.setVolumes(original: original * incomingShare, restored: restored * incomingShare)
     }
 
     // MARK: - Level
@@ -395,6 +434,16 @@ final class ABPlayer {
         let decibels = 20 * log10(max(envelope[index], 1e-6))
         let normalized = min(max((decibels + 48) / 48, 0), 1)
         level = level * 0.6 + normalized * 0.4
+    }
+
+    /// The background breathes with the music: levels read ahead of time, off the main actor.
+    private func readEnvelopes(of files: (original: URL, restored: URL?)) {
+        envelopeReading?.cancel()
+        envelopeReading = Task { [weak self] in
+            let original = await Self.envelope(of: files.original)
+            let restored = if let url = files.restored { await Self.envelope(of: url) } else { [Float]() }
+            if !Task.isCancelled { self?.envelopes = (original, restored) }
+        }
     }
 
     /// RMS every 50 ms, read once per file.

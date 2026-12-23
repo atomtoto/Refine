@@ -22,6 +22,10 @@ final class TrackProcessor {
     @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
     @ObservationIgnored private let activities = RestorationActivities()
 
+    init() {
+        TrackFiles.removeExports()
+    }
+
     // MARK: - Import
 
     @discardableResult

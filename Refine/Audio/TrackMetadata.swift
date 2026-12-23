@@ -15,15 +15,11 @@ struct TrackMetadata: Sendable {
     @concurrent
     static func load(from url: URL) async -> TrackMetadata {
         let asset = AVURLAsset(url: url)
-        var metadata = TrackMetadata()
-        if let items = try? await asset.load(.commonMetadata) {
-            metadata.title = await string(for: .commonIdentifierTitle, in: items)
-            metadata.artist = await string(for: .commonIdentifierArtist, in: items)
-            if let item = AVMetadataItem.metadataItems(from: items, filteredByIdentifier: .commonIdentifierArtwork).first,
-               let data = try? await item.load(.dataValue) {
-                metadata.artwork = downsampled(data, maxPixelSize: 900)
-                metadata.thumbnail = downsampled(data, maxPixelSize: 180)
-            }
+        let tags = await SongTags.read(from: asset)
+        var metadata = TrackMetadata(title: tags.texts[.title], artist: tags.texts[.artist])
+        if let cover = tags.cover {
+            metadata.artwork = downsampled(cover, maxPixelSize: 900)
+            metadata.thumbnail = downsampled(cover, maxPixelSize: 180)
         }
         if let track = try? await asset.loadTracks(withMediaType: .audio).first,
            let rate = try? await track.load(.estimatedDataRate), rate > 0 {
@@ -32,15 +28,7 @@ struct TrackMetadata: Sendable {
         return metadata
     }
 
-    private static func string(for identifier: AVMetadataIdentifier, in items: [AVMetadataItem]) async -> String? {
-        guard let item = AVMetadataItem.metadataItems(from: items, filteredByIdentifier: identifier).first,
-              let value = try? await item.load(.stringValue)?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !value.isEmpty
-        else { return nil }
-        return value
-    }
-
-    private static func downsampled(_ data: Data, maxPixelSize: Int) -> Data? {
+    static func downsampled(_ data: Data, maxPixelSize: Int) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

@@ -107,7 +107,7 @@ struct LibraryView: View {
                 }
                 .contextMenu {
                     if let restoredURL = track.restoredURL {
-                        ExportFile(item: restoredURL, exporting: $exporting) {
+                        ExportFile(item: restoredURL, track: track, exporting: $exporting) {
                             Label("Partager la version restaurée", systemImage: "square.and.arrow.up")
                         }
                     }

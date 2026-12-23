@@ -132,6 +132,15 @@ extension VinylView {
         let bytes = id.uuid
         return Double(UInt16(bytes.0) << 8 | UInt16(bytes.1)) / 65_536
     }
+
+    /// A track's picture where the system shows it, on the lock screen or in the share sheet: its cover or,
+    /// without one, its vinyl.
+    static func picture(artwork: Data?, seed: UUID) -> PlatformImage? {
+        if let artwork, let image = PlatformImage(data: artwork) { return image }
+        let renderer = ImageRenderer(content: VinylView(hue: hue(for: seed)).frame(width: 600, height: 600))
+        renderer.scale = 1
+        return renderer.platformImage
+    }
 }
 
 #Preview {

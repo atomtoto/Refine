@@ -166,7 +166,7 @@ struct TrackDetailView: View {
             GlassEffectContainer {
                 if let restoredURL = track.restoredURL {
                     HStack(spacing: 12) {
-                        ExportFile(item: restoredURL, exporting: $exporting) {
+                        ExportFile(item: restoredURL, track: track, exporting: $exporting) {
                             Label("Exporter", systemImage: "square.and.arrow.up")
                                 .frame(maxWidth: .infinity)
                         }
@@ -220,14 +220,6 @@ struct TrackDetailView: View {
 
     // MARK: - Loading
 
-    /// The artwork, or the track's vinyl, for the lock screen and Control Center.
-    private var nowPlayingArtwork: PlatformImage? {
-        if let data = track.artworkData, let image = PlatformImage(data: data) { return image }
-        let renderer = ImageRenderer(content: VinylView(hue: VinylView.hue(for: track.id)).frame(width: 600, height: 600))
-        renderer.scale = 1
-        return renderer.platformImage
-    }
-
     private struct VoicelessKey: Hashable {
         var level: Double
         var format: RestorationSettings.ExportFormat
@@ -265,7 +257,9 @@ struct TrackDetailView: View {
             }
             loadedFiles = files
         }
-        player.setNowPlaying(title: track.title, artist: track.artist, artwork: nowPlayingArtwork)
+        player.setNowPlaying(
+            title: track.title, artist: track.artist,
+            artwork: VinylView.picture(artwork: track.artworkData, seed: track.id))
         player.matchLoudness(
             original: analysis?.loudness?.integrated,
             restored: restoredAnalysis?.loudness?.integrated)

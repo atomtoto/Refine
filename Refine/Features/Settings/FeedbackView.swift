@@ -22,6 +22,13 @@ struct FeedbackView: View {
     }
 }
 
+/// No donation in Refine: on the App Store, only In-App Purchase may collect one.
+struct SupportView: View {
+    var body: some View {
+        AtomShared.SupportView(app: .refine)
+    }
+}
+
 struct AboutMeView: View {
     var body: some View {
         AtomShared.AboutMeView(app: .refine) {

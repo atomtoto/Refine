@@ -55,6 +55,9 @@ struct SettingsView: View {
             AboutMeView()
                 .formStyle(.grouped)
                 .tabItem { Label("À propos", systemImage: "person.crop.circle") }
+            SupportView()
+                .formStyle(.grouped)
+                .tabItem { Label("Soutenir Refine", systemImage: "heart") }
         }
         .frame(minWidth: 500, minHeight: 560)
         #else
@@ -101,6 +104,11 @@ struct SettingsView: View {
                         AboutMeView()
                     } label: {
                         Label("À propos de moi", systemImage: "person.crop.circle")
+                    }
+                    NavigationLink {
+                        SupportView()
+                    } label: {
+                        Label("Soutenir Refine", systemImage: "heart")
                     }
                     Link(destination: AppLinks.privacyPolicy) {
                         Label("Politique de confidentialité", systemImage: "hand.raised")

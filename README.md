@@ -49,6 +49,6 @@ xcodebuild -project Refine.xcodeproj -scheme Refine -destination 'platform=macOS
 
 L'icône est un document Icon Composer (`Refine/AppIcon.icon`) dont le fond est un vrai spectrogramme, généré par `Tools/IconSpectrogram`. L'ancienne icône reste proposée dans les Réglages de l'app (icône alternative `AppIconClassic`).
 
-Les aperçus du sélecteur d'icône sont les exports iOS 27 d'`AppIcon.icon` et d'`AppIconClassic.icon` : `ictool <document>.icon --export-image --platform iOS --rendition Default|Dark --width 360 --height 360 --scale 1 --design-generation 27` (`ictool` est dans `Icon Composer.app`). Les pages À propos et Commentaires viennent du paquet `Atom-Shared`, dont l'icône Refine reprend cet export.
+Les aperçus du sélecteur d'icône sont les exports iOS 27 d'`AppIcon.icon` et d'`AppIconClassic.icon` : `ictool <document>.icon --export-image --platform iOS --rendition Default|Dark --width 360 --height 360 --scale 1 --design-generation 27` (`ictool` est dans `Icon Composer.app`). Les pages À propos, Commentaires et Soutenir Refine viennent du paquet `Atom-Shared`, dont l'icône Refine reprend cet export.
 
 Les textes de l'app et du widget vivent dans deux String Catalogs (`Refine/Resources/Localizable.xcstrings`, `RefineWidgets/Localizable.xcstrings`) : le français est la langue source, l'anglais la traduction.

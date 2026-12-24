@@ -2045,6 +2045,16 @@
         }
       }
     },
+    "Soutenir Refine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support Refine"
+          }
+        }
+      }
+    },
     "Spectre" : {
       "localizations" : {
         "en" : {

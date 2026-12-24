@@ -103,25 +103,31 @@ struct LibraryView: View {
 
     private var trackList: some View {
         List(selection: $selection) {
+            // The selection alone opens the page, without a `NavigationLink`. With one, on iPhone, a page opened after
+            // going back to the library appeared then disappeared at once for SwiftUI, which cancelled its tasks:
+            // its player stayed empty.
             ForEach(filteredTracks) { track in
-                NavigationLink(value: track) {
-                    TrackRow(track: track)
-                }
-                .swipeActions {
-                    Button("Supprimer", systemImage: "trash", role: .destructive) { delete(track) }
-                }
-                .contextMenu {
-                    if let restoredURL = track.restoredURL {
-                        ExportFile(item: restoredURL, track: track, exporting: $exporting) {
-                            Label("Partager la version restaurée", systemImage: "square.and.arrow.up")
+                TrackRow(track: track)
+                    .accessibilityElement(children: .combine)
+                    #if os(iOS)
+                    .accessibilityAddTraits(.isButton)
+                    #endif
+                    .swipeActions {
+                        Button("Supprimer", systemImage: "trash", role: .destructive) { delete(track) }
+                    }
+                    .contextMenu {
+                        if let restoredURL = track.restoredURL {
+                            ExportFile(item: restoredURL, track: track, exporting: $exporting) {
+                                Label("Partager la version restaurée", systemImage: "square.and.arrow.up")
+                            }
                         }
+                        ExportFile(item: track.originalURL, exporting: $exporting) {
+                            Label("Partager l'original", systemImage: "doc.on.doc")
+                        }
+                        Divider()
+                        Button("Supprimer", systemImage: "trash", role: .destructive) { delete(track) }
                     }
-                    ExportFile(item: track.originalURL, exporting: $exporting) {
-                        Label("Partager l'original", systemImage: "doc.on.doc")
-                    }
-                    Divider()
-                    Button("Supprimer", systemImage: "trash", role: .destructive) { delete(track) }
-                }
+                    .tag(track)
             }
         }
     }

@@ -29,7 +29,9 @@ struct VoiceTests {
     @Test func levelIsAShareOfTheVoice() throws {
         let song = Self.song
         let half = try Self.reduce(song, level: 0.5), none = try Self.reduce(song, level: 0)
-        #expect(song.indices.allSatisfy { abs(half[$0] - (song[$0] + none[$0]) / 2) < 1e-5 })
+        // The system's model has two ways to compute, picked at each pass: their voices differ by up to 8e-4.
+        // The voice peaks at 0.19 here, so this still catches a level that is off by 0.02.
+        #expect(song.indices.allSatisfy { abs(half[$0] - (song[$0] + none[$0]) / 2) < 2e-3 })
     }
 
     /// A jump in the track must not let the voice from before through.

@@ -11,6 +11,7 @@ struct LibraryView: View {
     @State private var searchText = ""
     @State private var importing = false
     @State private var showingSettings = false
+    @State private var restoringAll = false
     @State private var exporting: ExportedFile?
 
     static let importableTypes: [UTType] = [.mp3, .audio, .mpeg4Audio, .wav, .aiff]
@@ -21,6 +22,11 @@ struct LibraryView: View {
         return tracks.filter {
             $0.title.localizedStandardContains(searchText) || ($0.artist?.localizedStandardContains(searchText) ?? false)
         }
+    }
+
+    /// What « Tout restaurer » restores: the tracks on screen that have no restored version yet, from top to bottom.
+    private var restorableTracks: [Track] {
+        filteredTracks.filter { !$0.isRestored && $0.failureMessage == nil && !processor.isQueued($0) }
     }
 
     var body: some View {
@@ -46,6 +52,12 @@ struct LibraryView: View {
                         .help("Réglages")
                 }
                 #endif
+                if !restorableTracks.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Tout restaurer", systemImage: "wand.and.sparkles") { restoringAll = true }
+                            .help("Restaurer les morceaux qui n'ont pas encore de version restaurée")
+                    }
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Importer", systemImage: "plus") { importing = true }
                         .help("Importer des fichiers audio")
@@ -53,6 +65,12 @@ struct LibraryView: View {
             }
             .sheet(isPresented: $showingSettings) {
                 SettingsView()
+            }
+            .sheet(isPresented: $restoringAll) {
+                RestoreSettingsView(settings: .lastUsed(), trackCount: restorableTracks.count) { settings in
+                    processor.restore(restorableTracks, with: settings)
+                }
+                .platformSheetSizing()
             }
             .overlay {
                 if tracks.isEmpty {
@@ -103,6 +121,18 @@ struct LibraryView: View {
 
     private var trackList: some View {
         List(selection: $selection) {
+            if let progress = processor.queueProgress, progress.total > 1 {
+                Section {
+                    ProgressView(value: progress.fraction) {
+                        Text("Restauration : \(progress.place) sur \(progress.total)")
+                    }
+                    Button("Tout annuler") { processor.cancelAllRestorations() }
+                        #if os(iOS)
+                        // In a sidebar, a button's title would otherwise look like that of a track.
+                        .foregroundStyle(.tint)
+                        #endif
+                }
+            }
             // The selection alone opens the page, without a `NavigationLink`. With one, on iPhone, a page opened after
             // going back to the library appeared then disappeared at once for SwiftUI, which cancelled its tasks:
             // its player stayed empty.
@@ -114,8 +144,10 @@ struct LibraryView: View {
                     #endif
                     .swipeActions {
                         Button("Supprimer", systemImage: "trash", role: .destructive) { delete(track) }
+                        if processor.isQueued(track) { cancelButton(for: track) }
                     }
                     .contextMenu {
+                        if processor.isQueued(track) { cancelButton(for: track) }
                         if let restoredURL = track.restoredURL {
                             ExportFile(item: restoredURL, track: track, exporting: $exporting) {
                                 Label("Partager la version restaurée", systemImage: "square.and.arrow.up")
@@ -130,6 +162,10 @@ struct LibraryView: View {
                     .tag(track)
             }
         }
+    }
+
+    private func cancelButton(for track: Track) -> some View {
+        Button("Annuler la restauration", systemImage: "xmark.circle") { processor.cancelRestoration(of: track) }
     }
 
     private var emptyState: some View {

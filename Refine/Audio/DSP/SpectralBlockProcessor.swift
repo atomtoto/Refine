@@ -21,6 +21,7 @@ final class SpectralBlockProcessor {
     private let blockFrames: Int
     private let margin: Int
     private let pad: Int
+    private let knownSamples: Int
 
     /// Padded-domain samples; `padded[0]` is padded position `paddedStart`.
     private var padded: [Float] = []
@@ -37,7 +38,9 @@ final class SpectralBlockProcessor {
     private var blockStart = 0
     private var keptUntil = 0
 
-    init(stft: MatrixSTFT, model: SpectralModel, margin: Int) {
+    /// - Parameter knownSamples: length of the start of the output the caller already has. The model is spared there,
+    ///   and those samples come out meaningless.
+    init(stft: MatrixSTFT, model: SpectralModel, margin: Int, knownSamples: Int = 0) {
         precondition(stft.size == 2 * stft.hop, "Frames must overlap by half")
         precondition(model.frameCount > 2 * margin)
         self.stft = stft
@@ -45,6 +48,7 @@ final class SpectralBlockProcessor {
         blockFrames = model.frameCount
         self.margin = margin
         pad = stft.size / 2
+        self.knownSamples = knownSamples
     }
 
     /// Fraction of each block that is recomputed context rather than kept output.
@@ -105,28 +109,13 @@ final class SpectralBlockProcessor {
             blockStart = max(0, frameTotal - blockFrames)
         }
         let realFrames = frameTotal.map { min(blockFrames, $0 - blockStart) } ?? blockFrames
+        let keepEnd = isLast ? frameTotal! : blockStart + blockFrames - margin
 
         let first = blockStart * stft.hop - paddedStart
         let needed = first + (blockFrames - 1) * stft.hop + stft.size
         if padded.count < needed {
             padded += [Float](repeating: 0, count: needed - padded.count)
         }
-
-        var real: [Float] = []
-        var imag: [Float] = []
-        padded.withUnsafeBufferPointer { buffer in
-            let slice = UnsafeBufferPointer(rebasing: buffer[first..<needed])
-            stft.analyze(slice, frameCount: blockFrames, real: &real, imag: &imag)
-        }
-        if realFrames < blockFrames {
-            // Shorter than one block: mirror the real frames into the remaining columns.
-            Self.mirrorColumns(&real, rows: stft.binCount, columns: blockFrames, validColumns: realFrames)
-            Self.mirrorColumns(&imag, rows: stft.binCount, columns: blockFrames, validColumns: realFrames)
-        }
-        try model.transform(real: &real, imag: &imag)
-        let frames = stft.synthesize(real: real, imag: imag, frameCount: blockFrames)
-
-        let keepEnd = isLast ? frameTotal! : blockStart + blockFrames - margin
 
         // Overlap-add the kept frames.
         let lastSample = (keepEnd - 1) * stft.hop + stft.size
@@ -135,12 +124,27 @@ final class SpectralBlockProcessor {
             accumulator += [Float](repeating: 0, count: required - accumulator.count)
             envelope += [Float](repeating: 0, count: required - envelope.count)
         }
-        for frame in keptUntil..<keepEnd {
-            let column = frame - blockStart
-            let offset = frame * stft.hop - outputStart
-            for n in 0..<stft.size {
-                accumulator[offset + n] += frames[n * blockFrames + column]
-                envelope[offset + n] += stft.window[n] * stft.window[n]
+        if lastSample > pad + knownSamples {
+            var real: [Float] = []
+            var imag: [Float] = []
+            padded.withUnsafeBufferPointer { buffer in
+                let slice = UnsafeBufferPointer(rebasing: buffer[first..<needed])
+                stft.analyze(slice, frameCount: blockFrames, real: &real, imag: &imag)
+            }
+            if realFrames < blockFrames {
+                // Shorter than one block: mirror the real frames into the remaining columns.
+                Self.mirrorColumns(&real, rows: stft.binCount, columns: blockFrames, validColumns: realFrames)
+                Self.mirrorColumns(&imag, rows: stft.binCount, columns: blockFrames, validColumns: realFrames)
+            }
+            try model.transform(real: &real, imag: &imag)
+            let frames = stft.synthesize(real: real, imag: imag, frameCount: blockFrames)
+            for frame in keptUntil..<keepEnd {
+                let column = frame - blockStart
+                let offset = frame * stft.hop - outputStart
+                for n in 0..<stft.size {
+                    accumulator[offset + n] += frames[n * blockFrames + column]
+                    envelope[offset + n] += stft.window[n] * stft.window[n]
+                }
             }
         }
         keptUntil = keepEnd

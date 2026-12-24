@@ -5,6 +5,13 @@ struct RestorationJob: Sendable {
     var destination: URL
     var analysis: AudioAnalysis
     var settings: RestorationSettings
+    /// What it may compute with, which changes as the app comes and goes.
+    var access = ComputeAccess()
+
+    /// The engine's own output, lossless, before the finishing stages.
+    var firstPassURL: URL { destination.deletingPathExtension().appendingPathExtension("pass1.caf") }
+    /// The same, as far as it went before iOS ended the app.
+    var savedPassURL: URL { destination.deletingPathExtension().appendingPathExtension("saved.caf") }
 }
 
 struct RestorationOutput: Sendable {
@@ -31,17 +38,33 @@ struct RestorationProgress: Sendable {
     /// Restored spectrogram painted so far; `nil` keeps the previous one.
     var preview: SpectrogramImage?
     /// Share of the timeline the preview covers.
-    var previewCoverage: Double
-}
-
-enum RestorationEvent: Sendable {
-    case progress(RestorationProgress)
-    case finished(RestorationOutput)
+    var previewCoverage = 0.0
 }
 
 /// Anything that can turn a lossy file into a 16-bit / 44.1 kHz file.
 protocol RestorationEngine: Sendable {
-    func restore(_ job: RestorationJob) -> AsyncThrowingStream<RestorationEvent, any Error>
+    /// Blocks until the file is written. Between two blocks, `job.access.checkpoint()` pauses or cancels it.
+    func run(_ job: RestorationJob, progress: @escaping (RestorationProgress) -> Void) throws -> RestorationOutput
+}
+
+extension RestorationEngine {
+    /// Runs away from the caller's actor, and reports to it. Even cancelled, it only returns once the work has really
+    /// stopped: whoever comes next has the GPU and the memory to itself.
+    nonisolated(nonsending) func restore(
+        _ job: RestorationJob, progress: (RestorationProgress) -> Void
+    ) async throws -> RestorationOutput {
+        let (reports, continuation) = AsyncStream.makeStream(of: RestorationProgress.self)
+        let work = Task.detached(priority: .userInitiated) {
+            defer { continuation.finish() }
+            return try run(job) { continuation.yield($0) }
+        }
+        return try await withTaskCancellationHandler {
+            for await report in reports { progress(report) }
+            return try await work.value
+        } onCancel: {
+            work.cancel()
+        }
+    }
 }
 
 extension RestorationSettings.Engine {
@@ -51,26 +74,6 @@ extension RestorationSettings.Engine {
         case .signal: DSPRestorationEngine()
         case .apollo: ApolloRestorationEngine()
         case .enhancementsOnly: EnhancementOnlyEngine()
-        }
-    }
-}
-
-extension AsyncThrowingStream where Element == RestorationEvent, Failure == any Error {
-    /// Runs blocking restoration work on a detached task, forwarding its events and cancelling it with the stream.
-    static func detachedRestoration(
-        _ work: @escaping @Sendable (_ events: @escaping (RestorationEvent) -> Void) throws -> RestorationOutput
-    ) -> Self {
-        AsyncThrowingStream { continuation in
-            let task = Task.detached(priority: .userInitiated) {
-                do {
-                    let output = try work { continuation.yield($0) }
-                    continuation.yield(.finished(output))
-                    continuation.finish()
-                } catch {
-                    continuation.finish(throwing: error)
-                }
-            }
-            continuation.onTermination = { _ in task.cancel() }
         }
     }
 }

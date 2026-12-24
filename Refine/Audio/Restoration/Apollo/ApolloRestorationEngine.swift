@@ -13,31 +13,57 @@ struct ApolloRestorationEngine: RestorationEngine {
     /// ±54 frames, but with weights that fade towards the edges; the end-to-end test bounds the difference.
     static let margin = 48
 
-    func restore(_ job: RestorationJob) -> AsyncThrowingStream<RestorationEvent, any Error> {
-        .detachedRestoration { try Self.run(job, events: $0) }
-    }
+    /// Share of the overall progress: the finishing stages take the rest.
+    private static let share = 0.85
 
-    static func run(_ job: RestorationJob, events: @escaping (RestorationEvent) -> Void) throws -> RestorationOutput {
-        try RestorationPipeline.run(job, engineName: name, engineShare: 0.85, events: events) { reader, sink in
-            let model = try ApolloModel(computeUnits: job.settings.computeUnits.coreML)
+    func run(_ job: RestorationJob, progress: @escaping (RestorationProgress) -> Void) throws -> RestorationOutput {
+        let saved = SavedPass(takingUp: job.firstPassURL, movedTo: job.savedPassURL)
+        defer { try? FileManager.default.removeItem(at: job.savedPassURL) }
+        return try RestorationPipeline.run(
+            job, engineName: Self.name, engineShare: Self.share, progress: progress
+        ) { reader, sink in
+            let model: any SpectralModel = switch job.settings.computeUnits {
+            case .gpu:
+                try GPUFirstModel(access: job.access) {
+                    try SharedApolloModel()
+                } processor: {
+                    try ApolloModel(computeUnits: .cpuOnly)
+                }
+            case .cpu: try ApolloModel(computeUnits: .cpuOnly)
+            }
             let stft = MatrixSTFT(size: ApolloModel.frameSize, hop: ApolloModel.hop)
             let processors = (0..<reader.channelCount).map { _ in
-                SpectralBlockProcessor(stft: stft, model: model, margin: margin)
+                SpectralBlockProcessor(stft: stft, model: model, margin: Self.margin, knownSamples: saved?.frameCount ?? 0)
             }
             let declipper = job.settings.declip && job.analysis.isClipped ? Declipper() : nil
             // Rebuilt peaks need somewhere to go.
             let preGain: Float = declipper == nil ? 1 : 0.89
 
+            let expected = Double(max(reader.estimatedFrameCount * reader.channelCount, 1))
+            var restored = 0
+            /// Each channel's share is worth a report: on the processor a block takes seconds, and iOS ends the
+            /// background work that seems stuck.
+            func report(_ samples: [Float]) -> [Float] {
+                guard !samples.isEmpty else { return samples }
+                restored += samples.count
+                progress(RestorationProgress(fraction: Self.share * min(Double(restored) / expected, 1), stage: .engine))
+                return samples
+            }
+
             while var block = try reader.read(maxFrames: 44_100) {
-                try Task.checkCancellation()
+                try job.access.checkpoint()
                 if let declipper {
                     for index in block.indices { declipper.process(&block[index]) }
                     block = block.map { $0.map { $0 * preGain } }
                 }
-                try sink(zip(processors, block).map { try $0.process($1) })
+                var output = try zip(processors, block).map { report(try $0.process($1)) }
+                try saved?.complete(&output)
+                try sink(output)
             }
-            try Task.checkCancellation()
-            try sink(processors.map { try $0.finish() })
+            try job.access.checkpoint()
+            var output = try processors.map { report(try $0.finish()) }
+            try saved?.complete(&output)
+            try sink(output)
         }
     }
 }

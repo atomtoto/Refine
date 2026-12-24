@@ -27,5 +27,10 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<!-- The continued processing tasks that keep restorations going outside the app: see `BackgroundTime`. -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).restoration.*</string>
+	</array>
 </dict>
 </plist>

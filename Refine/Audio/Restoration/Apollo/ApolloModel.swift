@@ -1,5 +1,6 @@
 import CoreML
 import Foundation
+import Synchronization
 
 enum ApolloError: LocalizedError {
     case modelMissing
@@ -127,6 +128,24 @@ final class ApolloModel: SpectralModel {
             }
         }
         return result
+    }
+}
+
+/// Apollo on the GPU, loaded once and kept: Core ML holds on to some 270 MB each time it loads it there, even once
+/// released.
+struct SharedApolloModel: SpectralModel {
+    private static let model = Mutex<ApolloModel?>(nil)
+    let frameCount: Int
+
+    init() throws {
+        frameCount = try Self.model.withLock { model in
+            if model == nil { model = try ApolloModel(computeUnits: .cpuAndGPU) }
+            return model!.frameCount
+        }
+    }
+
+    func transform(real: inout [Float], imag: inout [Float]) throws {
+        try Self.model.withLock { try $0!.transform(real: &real, imag: &imag) }
     }
 }
 

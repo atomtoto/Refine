@@ -7,67 +7,68 @@ import WidgetKit
 struct RestorationLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RestorationActivityAttributes.self) { context in
-            LockScreenView(attributes: context.attributes, phase: context.displayedPhase, state: context.state)
+            LockScreenView(state: context.displayedState)
                 .activityBackgroundTint(.refineNight.opacity(0.9))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
-            let phase = context.displayedPhase
+            let state = context.displayedState
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    ActivityVinyl(colors: context.attributes.colors, fraction: context.state.fraction)
+                    ActivityVinyl(colors: state.colors, fraction: state.fraction)
                         .frame(width: 52, height: 52)
                         .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    ProgressBadge(phase: phase, fraction: context.state.fraction)
+                    ProgressBadge(phase: state.phase, fraction: state.fraction)
                         .font(.title2.weight(.semibold))
                         .frame(maxHeight: .infinity)
                         .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    TrackTitle(attributes: context.attributes)
+                    TrackTitle(state: state)
                         .frame(maxHeight: .infinity)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 8) {
-                        SpectrumProgress(phase: phase, fraction: context.state.fraction)
+                        SpectrumProgress(phase: state.phase, fraction: state.fraction)
                             .frame(height: 30)
-                        StatusLabel(attributes: context.attributes, phase: phase, stage: context.state.stage)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                        StatusLine(state: state)
                     }
                     .padding(.horizontal, 4)
                 }
             } compactLeading: {
-                ActivityVinyl(colors: context.attributes.colors, fraction: context.state.fraction)
+                ActivityVinyl(colors: state.colors, fraction: state.fraction)
                     .frame(width: 22, height: 22)
             } compactTrailing: {
-                ProgressBadge(phase: phase, fraction: context.state.fraction)
+                ProgressBadge(phase: state.phase, fraction: state.fraction)
                     .font(.caption.weight(.semibold))
             } minimal: {
-                switch phase {
+                switch state.phase {
                 case .restoring:
-                    ProgressView(value: context.state.fraction)
+                    ProgressView(value: state.fraction)
                         .progressViewStyle(.circular)
                         .tint(.refineAmber)
                 default:
-                    ProgressBadge(phase: phase, fraction: context.state.fraction)
+                    ProgressBadge(phase: state.phase, fraction: state.fraction)
                 }
             }
-            .keylineTint(context.attributes.colors.first ?? .refineAmber)
+            .keylineTint(state.colors.first ?? .refineAmber)
         }
     }
 }
 
 private extension ActivityViewContext<RestorationActivityAttributes> {
     /// A restoration whose updates stopped (iOS suspended or closed the app) reads as paused rather than stuck.
-    var displayedPhase: RestorationActivityAttributes.ContentState.Phase {
-        state.phase == .restoring && isStale ? .paused : state.phase
+    var displayedState: RestorationActivityAttributes.ContentState {
+        var state = state
+        if state.phase == .restoring, isStale { state.phase = .paused }
+        return state
     }
 }
 
-private extension RestorationActivityAttributes {
+private extension RestorationActivityAttributes.ContentState {
     var colors: [Color] { labelColors.map(Color.init) }
+    var isOver: Bool { phase == .finished || phase == .failed }
 }
 
 private extension Color {
@@ -80,25 +81,21 @@ private extension Color {
 // MARK: - Lock Screen
 
 private struct LockScreenView: View {
-    var attributes: RestorationActivityAttributes
-    var phase: RestorationActivityAttributes.ContentState.Phase
     var state: RestorationActivityAttributes.ContentState
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                ActivityVinyl(colors: attributes.colors, fraction: state.fraction)
+                ActivityVinyl(colors: state.colors, fraction: state.fraction)
                     .frame(width: 48, height: 48)
-                TrackTitle(attributes: attributes)
+                TrackTitle(state: state)
                 Spacer(minLength: 8)
-                ProgressBadge(phase: phase, fraction: state.fraction)
+                ProgressBadge(phase: state.phase, fraction: state.fraction)
                     .font(.title2.weight(.semibold))
             }
-            SpectrumProgress(phase: phase, fraction: state.fraction)
+            SpectrumProgress(phase: state.phase, fraction: state.fraction)
                 .frame(height: 34)
-            StatusLabel(attributes: attributes, phase: phase, stage: state.stage)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            StatusLine(state: state)
         }
         .padding(16)
         .environment(\.colorScheme, .dark)
@@ -107,16 +104,33 @@ private struct LockScreenView: View {
 
 // MARK: - Pieces
 
+/// The track being restored, then what became of the queue when it held several.
 private struct TrackTitle: View {
-    var attributes: RestorationActivityAttributes
+    var state: RestorationActivityAttributes.ContentState
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(attributes.title)
+            if state.isOver, state.total > 1 {
+                Group {
+                    if state.failed < state.total {
+                        Text("\(state.total - state.failed) morceaux restaurés")
+                    } else {
+                        Text("Aucun morceau restauré")
+                    }
+                }
                 .font(.headline)
-            Text(attributes.artist ?? String(localized: "Artiste inconnu"))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                if state.failed > 0 {
+                    Text("\(state.failed) échecs")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                Text(state.title)
+                    .font(.headline)
+                Text(state.artist ?? String(localized: "Artiste inconnu"))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,13 +165,27 @@ private struct ProgressBadge: View {
     }
 }
 
-private struct StatusLabel: View {
-    var attributes: RestorationActivityAttributes
-    var phase: RestorationActivityAttributes.ContentState.Phase
-    var stage: RestorationActivityAttributes.ContentState.Stage
+/// What is being done, and to which track of the queue.
+private struct StatusLine: View {
+    var state: RestorationActivityAttributes.ContentState
 
     var body: some View {
-        switch (phase, stage, attributes.engine) {
+        HStack {
+            label
+            if state.total > 1, !state.isOver {
+                Spacer(minLength: 8)
+                Text("\(state.place) sur \(state.total)")
+                    .monospacedDigit()
+                    .fixedSize()
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+    }
+
+    @ViewBuilder private var label: some View {
+        switch (state.phase, state.stage, state.engine) {
         case (.restoring, .engine, .apollo):
             Label("Restauration par l'IA Apollo", systemImage: "brain")
         case (.restoring, .engine, .signal):
@@ -169,7 +197,11 @@ private struct StatusLabel: View {
         case (.paused, _, _):
             Label("En pause · rouvrez Refine pour continuer", systemImage: "pause.circle")
         case (.finished, _, _):
-            Label("Restauré · prêt à écouter", systemImage: "sparkles")
+            if state.total > 1 {
+                Label("Prêts à écouter", systemImage: "sparkles")
+            } else {
+                Label("Restauré · prêt à écouter", systemImage: "sparkles")
+            }
         case (.failed, _, _):
             Label("La restauration a échoué", systemImage: "exclamationmark.triangle")
         }
@@ -276,24 +308,30 @@ private struct SpectrumProgress: View {
 
 // MARK: - Previews
 
-private extension RestorationActivityAttributes {
-    static let preview = RestorationActivityAttributes(
-        title: "Golden Hour", artist: "Les Synthes", engine: .apollo,
-        labelColors: [Color(red: 0.98, green: 0.6, blue: 0.3), Color(red: 0.2, green: 0.45, blue: 0.55)]
-            .map { $0.resolve(in: EnvironmentValues()) })
+private extension RestorationActivityAttributes.ContentState {
+    static func preview(
+        _ phase: Phase, _ fraction: Double, stage: Stage = .engine, place: Int = 1, of total: Int = 1, failed: Int = 0
+    ) -> Self {
+        Self(
+            phase: phase, stage: stage, fraction: fraction, place: place, total: total, failed: failed,
+            title: "Golden Hour", artist: "Les Synthes", engine: .apollo,
+            labelColors: [Color(red: 0.98, green: 0.6, blue: 0.3), Color(red: 0.2, green: 0.45, blue: 0.55)]
+                .map { $0.resolve(in: EnvironmentValues()) })
+    }
 }
 
-#Preview("Écran verrouillé", as: .content, using: RestorationActivityAttributes.preview) {
+#Preview("Écran verrouillé", as: .content, using: RestorationActivityAttributes()) {
     RestorationLiveActivity()
 } contentStates: {
-    RestorationActivityAttributes.ContentState(phase: .restoring, fraction: 0.42, stage: .engine)
-    RestorationActivityAttributes.ContentState(phase: .restoring, fraction: 0.91, stage: .finishing)
-    RestorationActivityAttributes.ContentState(phase: .paused, fraction: 0.6, stage: .engine)
-    RestorationActivityAttributes.ContentState(phase: .finished, fraction: 1, stage: .finishing)
+    RestorationActivityAttributes.ContentState.preview(.restoring, 0.42)
+    RestorationActivityAttributes.ContentState.preview(.restoring, 0.91, stage: .finishing, place: 3, of: 20)
+    RestorationActivityAttributes.ContentState.preview(.paused, 0.6, place: 3, of: 20)
+    RestorationActivityAttributes.ContentState.preview(.finished, 1, stage: .finishing)
+    RestorationActivityAttributes.ContentState.preview(.finished, 1, stage: .finishing, of: 20, failed: 2)
 }
 
-#Preview("Île dynamique", as: .dynamicIsland(.expanded), using: RestorationActivityAttributes.preview) {
+#Preview("Île dynamique", as: .dynamicIsland(.expanded), using: RestorationActivityAttributes()) {
     RestorationLiveActivity()
 } contentStates: {
-    RestorationActivityAttributes.ContentState(phase: .restoring, fraction: 0.42, stage: .engine)
+    RestorationActivityAttributes.ContentState.preview(.restoring, 0.42, place: 3, of: 20)
 }

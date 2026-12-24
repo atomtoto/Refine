@@ -23,7 +23,7 @@ struct TrackDetailView: View {
     /// What the player holds, to leave it alone when only the rest of the page changes.
     @State private var loadedFiles: LoadedFiles?
 
-    private var restoration: TrackProcessor.RestorationState? { processor.restorations[track.id] }
+    private var restoration: TrackProcessor.RestorationState? { processor.restoration(of: track) }
 
     init(track: Track) {
         self.track = track
@@ -76,7 +76,7 @@ struct TrackDetailView: View {
         .sheet(isPresented: $showingSettings) {
             RestoreSettingsView(settings: settings, analysis: analysis) { newSettings in
                 settings = newSettings
-                processor.restore(track, with: newSettings)
+                processor.restore([track], with: newSettings)
             }
             .platformSheetSizing()
         }
@@ -160,7 +160,11 @@ struct TrackDetailView: View {
     private var actions: some View {
         if let restoration {
             ProgressCard(title: restoration.title, systemImage: restoration.systemImage, fraction: restoration.fraction) {
-                processor.cancelRestoration(track)
+                processor.cancelRestoration(of: track)
+            }
+        } else if processor.isQueued(track) {
+            ProgressCard(title: String(localized: "En attente"), systemImage: "clock") {
+                processor.cancelRestoration(of: track)
             }
         } else if analysis != nil {
             GlassEffectContainer {
@@ -179,7 +183,7 @@ struct TrackDetailView: View {
                 } else {
                     VStack(spacing: 12) {
                         Button {
-                            processor.restore(track, with: settings)
+                            processor.restore([track], with: settings)
                         } label: {
                             Label(
                                 settings.engine.rebuildsHighs
@@ -208,7 +212,7 @@ struct TrackDetailView: View {
         ToolbarItem(placement: .primaryAction) {
             Menu("Plus", systemImage: "ellipsis") {
                 Button("Réglages de restauration", systemImage: "slider.horizontal.3") { showingSettings = true }
-                    .disabled(track.analysis == nil || restoration != nil)
+                    .disabled(track.analysis == nil || processor.isQueued(track))
                 ExportFile(item: track.originalURL, exporting: $exporting) {
                     Label("Partager l'original", systemImage: "doc.on.doc")
                 }

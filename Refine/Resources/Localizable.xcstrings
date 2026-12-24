@@ -37,6 +37,62 @@
         }
       }
     },
+    "%lld morceaux" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld track"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tracks"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld morceau"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld morceaux"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld restaurations ont échoué, dont celle de « %@ » : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld restorations failed, including “%2$@”: %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld restaurations ont échoué, dont celle de « %2$@ » : %3$@"
+          }
+        }
+      }
+    },
     "%lld sifflantes adoucies" : {
       "localizations" : {
         "en" : {
@@ -243,6 +299,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Annuler la restauration" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the restoration"
           }
         }
       }
@@ -729,6 +795,16 @@
         }
       }
     },
+    "En attente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting"
+          }
+        }
+      }
+    },
     "En avant" : {
       "localizations" : {
         "en" : {
@@ -1191,12 +1267,18 @@
         }
       }
     },
-    "La restauration a échoué : %@" : {
+    "La restauration de « %@ » a échoué : %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restoration failed: %@"
+            "value" : "Restoring “%1$@” failed: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La restauration de « %1$@ » a échoué : %2$@"
           }
         }
       }
@@ -1757,6 +1839,22 @@
         }
       }
     },
+    "Restauration : %lld sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restoring %1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restauration : %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
     "Restauration par l'IA…" : {
       "localizations" : {
         "en" : {
@@ -1803,6 +1901,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restore to CD quality"
+          }
+        }
+      }
+    },
+    "Restaurer les morceaux qui n'ont pas encore de version restaurée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore the tracks that don't have a restored version yet"
           }
         }
       }
@@ -2033,6 +2141,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tonality"
+          }
+        }
+      }
+    },
+    "Tout annuler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel all"
+          }
+        }
+      }
+    },
+    "Tout restaurer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore all"
           }
         }
       }

@@ -4,18 +4,24 @@ import SwiftUI
 struct ProgressCard: View {
     var title: String
     var systemImage: String
-    var fraction: Double
+    /// `nil` until it starts.
+    var fraction: Double?
     var onCancel: () -> Void
 
     var body: some View {
         VStack(spacing: 12) {
-            ProgressView(value: fraction) {
+            if let fraction {
+                ProgressView(value: fraction) {
+                    Label(title, systemImage: systemImage)
+                        .contentTransition(.symbolEffect(.replace))
+                        .symbolEffect(.pulse)
+                } currentValueLabel: {
+                    Text(fraction.formatted(.percent.precision(.fractionLength(0))))
+                        .monospacedDigit()
+                }
+            } else {
                 Label(title, systemImage: systemImage)
-                    .contentTransition(.symbolEffect(.replace))
-                    .symbolEffect(.pulse)
-            } currentValueLabel: {
-                Text(fraction.formatted(.percent.precision(.fractionLength(0))))
-                    .monospacedDigit()
+                    .frame(maxWidth: .infinity)
             }
             Button("Annuler", role: .cancel, action: onCancel)
                 .buttonStyle(.glass)

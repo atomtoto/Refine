@@ -29,14 +29,18 @@ struct TrackRow: View {
 
     @ViewBuilder
     private var status: some View {
-        if let restoration = processor.restorations[track.id] {
+        if let restoration = processor.restoration(of: track) {
             ProgressView(value: restoration.fraction) {
                 Text("Restauration…")
             }
             .progressViewStyle(.linear)
-        } else if processor.analyzing.contains(track.id) {
+        } else if processor.isAnalyzing(track) {
             Label("Analyse du spectre…", systemImage: "waveform")
                 .symbolEffect(.variableColor.iterative)
+                .foregroundStyle(.secondary)
+        } else if processor.isQueued(track) {
+            Label("En attente", systemImage: "clock")
+                .labelStyle(.titleAndIcon)
                 .foregroundStyle(.secondary)
         } else if track.failureMessage != nil {
             Label("Illisible", systemImage: "exclamationmark.triangle")

@@ -69,24 +69,10 @@ struct ApolloTests {
         let probe = try #require(bundle.url(forResource: "apollo-probe", withExtension: "wav"))
         let referenceURL = try #require(bundle.url(forResource: "apollo-reference", withExtension: "wav"))
 
-        var settings = RestorationSettings()
-        settings.engine = .apollo
-        settings.preset = .balanced
-        settings.declip = false
-        // Compare the network alone: finishing stages are tested separately.
-        settings.extendBandwidth = false
-        settings.restoreTransients = false
-        settings.restoreStereo = false
-        settings.rebalanceTone = false
-        settings.restorePunch = false
-        settings.adjustLoudness = false
-        settings.tameSibilance = false
-        settings.tightenBass = false
-        settings.exportFormat = .wav
         let analysis = SignalFixtures.analysis(of: [0])
         let destination = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).wav")
-        let job = RestorationJob(source: probe, destination: destination, analysis: analysis, settings: settings)
-        let result = try ApolloRestorationEngine.run(job) { _ in }
+        let job = RestorationJob(source: probe, destination: destination, analysis: analysis, settings: networkAlone)
+        let result = try ApolloRestorationEngine().run(job) { _ in }
 
         let restored = try readChannels(destination)
         let reference = try readChannels(referenceURL)
@@ -97,6 +83,56 @@ struct ApolloTests {
             #expect(snr > 40)
         }
         #expect(result.engine == ApolloRestorationEngine.name)
+    }
+
+    /// iOS may end the app in the middle of the network's pass: what it had written is kept, and only the rest computed.
+    @Test func resumesWhatAnEndedAppLeft() throws {
+        let bundle = Bundle(for: BundleToken.self)
+        let probe = try #require(bundle.url(forResource: "apollo-probe", withExtension: "wav"))
+        let referenceURL = try #require(bundle.url(forResource: "apollo-reference", withExtension: "wav"))
+        let destination = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).wav")
+        let job = RestorationJob(
+            source: probe, destination: destination, analysis: SignalFixtures.analysis(of: [0]), settings: networkAlone)
+
+        // A tone in place of the music shows which part came from the file: all of the first block, and a little more.
+        let tone = SignalFixtures.sine(frequency: 440, amplitude: 0.5, seconds: 3.5)
+        let leftBehind = try IntermediateStage(
+            url: job.firstPassURL, channelCount: 2, expectedFrames: tone.count, share: 1) { _ in }
+        try leftBehind.write([tone, tone])
+        leftBehind.close()
+        var fractions: [Double] = []
+        _ = try ApolloRestorationEngine().run(job) { fractions.append($0.fraction) }
+
+        let restored = try readChannels(destination)
+        let reference = try readChannels(referenceURL)
+        for channel in 0..<2 {
+            #expect(restored[channel].count == reference[channel].count)
+            #expect(signalToNoise(reference: tone, estimate: Array(restored[channel][..<tone.count])) > 70)
+            #expect(signalToNoise(
+                reference: Array(reference[channel][tone.count...]), estimate: Array(restored[channel][tone.count...])) > 40)
+        }
+        #expect(fractions == fractions.sorted())
+        for url in [job.firstPassURL, job.savedPassURL] {
+            #expect(!FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))
+        }
+    }
+
+    /// The network without the finishing stages, which have their own tests.
+    private var networkAlone: RestorationSettings {
+        var settings = RestorationSettings()
+        settings.engine = .apollo
+        settings.preset = .balanced
+        settings.declip = false
+        settings.extendBandwidth = false
+        settings.restoreTransients = false
+        settings.restoreStereo = false
+        settings.rebalanceTone = false
+        settings.restorePunch = false
+        settings.adjustLoudness = false
+        settings.tameSibilance = false
+        settings.tightenBass = false
+        settings.exportFormat = .wav
+        return settings
     }
 
     private func readChannels(_ url: URL) throws -> [[Float]] {

@@ -25,7 +25,8 @@ enum ArtworkPalette {
     @concurrent
     static func colors(from artwork: Data?) async -> [Color]? {
         guard let artwork, let image = CIImage(data: artwork) else { return nil }
-        let context = CIContext(options: [.workingColorSpace: NSNull()])
+        // The software renderer: iOS refuses the GPU to the restorations that go on in the background.
+        let context = CIContext(options: [.workingColorSpace: NSNull(), .useSoftwareRenderer: true])
         let extent = image.extent
         let half = CGSize(width: extent.width / 2, height: extent.height / 2)
         let quadrants = [

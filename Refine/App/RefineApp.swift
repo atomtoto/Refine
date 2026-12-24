@@ -4,7 +4,6 @@ import SwiftUI
 @main
 struct RefineApp: App {
     @State private var processor = TrackProcessor()
-    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -23,13 +22,6 @@ struct RefineApp: App {
         }
         #endif
         .modelContainer(for: Track.self)
-        .onChange(of: scenePhase) { _, phase in
-            switch phase {
-            case .background: processor.didEnterBackground()
-            case .active: processor.didBecomeActive()
-            default: break
-            }
-        }
 
         #if os(macOS)
         // What an iPhone reaches from Refine's toolbar lives in the Mac's Settings window, under ⌘,.

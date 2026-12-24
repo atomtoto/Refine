@@ -50,14 +50,8 @@ struct PipelineTests {
         settings.exportFormat = format
 
         var fractions: [Double] = []
-        var output: RestorationOutput?
         let job = RestorationJob(source: source, destination: destination, analysis: analysis, settings: settings)
-        for try await event in DSPRestorationEngine().restore(job) {
-            switch event {
-            case .progress(let progress): fractions.append(progress.fraction)
-            case .finished(let result): output = result
-            }
-        }
+        let output = try await DSPRestorationEngine().restore(job) { fractions.append($0.fraction) }
 
         let sourceFile = try AVAudioFile(forReading: source)
         let sourceDuration = Double(sourceFile.length) / sourceFile.processingFormat.sampleRate
@@ -73,10 +67,9 @@ struct PipelineTests {
         #expect(description.mFormatID == expectedFormat)
         #expect(abs(Double(restored.length) / 44_100 - sourceDuration) < 0.01)
         #expect(fractions == fractions.sorted())
-        #expect((output?.analysis.cutoffFrequency ?? 0) > 19_500)
+        #expect(output.analysis.cutoffFrequency > 19_500)
         // The first pass's float file is cleaned up.
-        let intermediate = destination.deletingPathExtension().appendingPathExtension("pass1.caf")
-        #expect(!FileManager.default.fileExists(atPath: intermediate.path(percentEncoded: false)))
+        #expect(!FileManager.default.fileExists(atPath: job.firstPassURL.path(percentEncoded: false)))
     }
 
     @Test func enhancementsOnlyKeepsTheSpectrum() async throws {
@@ -87,7 +80,7 @@ struct PipelineTests {
         settings.engine = .enhancementsOnly
         settings.exportFormat = .wav
         let job = RestorationJob(source: source, destination: destination, analysis: analysis, settings: settings)
-        let output = try EnhancementOnlyEngine.run(job) { _ in }
+        let output = try EnhancementOnlyEngine().run(job) { _ in }
 
         let restored = try AVAudioFile(forReading: destination)
         #expect(abs(Double(restored.length) / 44_100 - 2) < 0.01)

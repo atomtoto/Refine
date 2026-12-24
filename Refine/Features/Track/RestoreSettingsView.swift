@@ -3,6 +3,8 @@ import SwiftUI
 struct RestoreSettingsView: View {
     @State var settings: RestorationSettings
     var analysis: AudioAnalysis?
+    /// For several tracks at once: how many.
+    var trackCount: Int?
     var onRestore: (RestorationSettings) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -16,6 +18,10 @@ struct RestoreSettingsView: View {
                 .formStyle(.grouped)
             Divider()
             HStack {
+                if let trackCount {
+                    Text("\(trackCount) morceaux")
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
                 Button("Annuler", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
@@ -32,6 +38,7 @@ struct RestoreSettingsView: View {
         NavigationStack {
             Form { sections }
                 .navigationTitle(title)
+                .navigationSubtitle(trackCount.map { Text("\($0) morceaux") } ?? Text(verbatim: ""))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

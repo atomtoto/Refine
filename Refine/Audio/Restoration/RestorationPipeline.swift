@@ -16,29 +16,28 @@ enum RestorationPipeline {
     ///   - core: reads `reader`, restores, and passes the result to the sink.
     static func run(
         _ job: RestorationJob, engineName: String, engineShare: Double,
-        events: @escaping (RestorationEvent) -> Void,
+        progress: @escaping (RestorationProgress) -> Void,
         core: (_ reader: AudioReader, _ sink: Sink) throws -> Void
     ) throws -> RestorationOutput {
         let reader = try AudioReader(url: job.source)
-        let intermediateURL = job.destination.deletingPathExtension().appendingPathExtension("pass1.caf")
-        defer { try? FileManager.default.removeItem(at: intermediateURL) }
+        defer { try? FileManager.default.removeItem(at: job.firstPassURL) }
 
         let firstPass = try IntermediateStage(
-            url: intermediateURL, channelCount: reader.channelCount,
-            expectedFrames: reader.estimatedFrameCount, share: engineShare, events: events)
+            url: job.firstPassURL, channelCount: reader.channelCount,
+            expectedFrames: reader.estimatedFrameCount, share: engineShare, progress: progress)
         try core(reader) { try firstPass.write($0) }
         firstPass.close()
-        try Task.checkCancellation()
+        try job.access.checkpoint()
 
         let chain = EnhancementChain(
             settings: job.settings, analysis: job.analysis, statistics: firstPass.statistics,
             loudness: firstPass.loudness.profile, channelCount: reader.channelCount)
-        let restored = try AudioReader(url: intermediateURL)
+        let restored = try AudioReader(url: job.firstPassURL)
         let output = try RestorationOutputStage(
             destination: job.destination, format: job.settings.exportFormat,
-            expectedFrames: reader.estimatedFrameCount, progressStart: engineShare, events: events)
+            expectedFrames: reader.estimatedFrameCount, progressStart: engineShare, progress: progress)
         while let block = try restored.read(maxFrames: 32_768) {
-            try Task.checkCancellation()
+            try job.access.checkpoint()
             try output.write(chain.process(block))
         }
         try output.write(chain.finish())
@@ -56,12 +55,12 @@ final class IntermediateStage {
     private let collector: SpectrumCollector
     private let expectedFrames: Int
     private let share: Double
-    private let events: (RestorationEvent) -> Void
+    private let progress: (RestorationProgress) -> Void
     private var writtenFrames = 0
     private var lastPreview = 0.0
 
     init(url: URL, channelCount: Int, expectedFrames: Int, share: Double,
-         events: @escaping (RestorationEvent) -> Void) throws {
+         progress: @escaping (RestorationProgress) -> Void) throws {
         let settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM,
             AVSampleRateKey: AudioReader.targetSampleRate,
@@ -79,7 +78,7 @@ final class IntermediateStage {
         self.buffer = buffer
         self.expectedFrames = max(expectedFrames, 1)
         self.share = share
-        self.events = events
+        self.progress = progress
         collector = SpectrumCollector(sampleRate: AudioReader.targetSampleRate, expectedSamples: expectedFrames)
     }
 
@@ -105,9 +104,9 @@ final class IntermediateStage {
         let coverage = min(Double(writtenFrames) / Double(expectedFrames), 1)
         if coverage - lastPreview >= 0.02 {
             lastPreview = coverage
-            events(.progress(RestorationProgress(
+            progress(RestorationProgress(
                 fraction: share * coverage, stage: .engine,
-                preview: collector.makeImage().map(SpectrogramImage.init), previewCoverage: coverage)))
+                preview: collector.makeImage().map(SpectrogramImage.init), previewCoverage: coverage))
         }
     }
 

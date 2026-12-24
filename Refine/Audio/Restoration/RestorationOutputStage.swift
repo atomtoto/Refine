@@ -8,7 +8,7 @@ final class RestorationOutputStage {
     private let collector: SpectrumCollector
     private let expectedFrames: Int
     private let progressStart: Double
-    private let events: (RestorationEvent) -> Void
+    private let progress: (RestorationProgress) -> Void
     private var conditioner = OutputConditioner()
     private var levels = LevelStatistics()
     private let loudness = LoudnessMeter()
@@ -17,13 +17,13 @@ final class RestorationOutputStage {
 
     /// - Parameter progressStart: overall fraction already done when this stage starts.
     init(destination: URL, format: RestorationSettings.ExportFormat, expectedFrames: Int, progressStart: Double,
-         events: @escaping (RestorationEvent) -> Void) throws {
+         progress: @escaping (RestorationProgress) -> Void) throws {
         writer = try AudioWriter(url: destination, format: format)
         self.format = format
         self.expectedFrames = max(expectedFrames, 1)
         self.progressStart = progressStart
         collector = SpectrumCollector(sampleRate: AudioReader.targetSampleRate, expectedSamples: expectedFrames)
-        self.events = events
+        self.progress = progress
     }
 
     func write(_ channels: [[Float]]) throws {
@@ -39,7 +39,7 @@ final class RestorationOutputStage {
         if coverage - lastReport >= 0.05 {
             lastReport = coverage
             let fraction = min(progressStart + (1 - progressStart) * coverage, 0.99)
-            events(.progress(RestorationProgress(fraction: fraction, stage: .finishing, preview: nil, previewCoverage: 1)))
+            progress(RestorationProgress(fraction: fraction, stage: .finishing))
         }
     }
 

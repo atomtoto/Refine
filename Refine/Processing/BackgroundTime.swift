@@ -3,7 +3,8 @@ import BackgroundTasks
 import OSLog
 import UIKit
 
-/// Keeps the restorations going once Refine leaves the screen, for as long as iOS lets it.
+/// Keeps the restorations going once Refine leaves the screen, for as long as iOS lets it. Until then, the screen stays
+/// on for them: turning off by itself, it would send Refine to the background.
 ///
 /// iOS is asked for a continued processing task, made for work a person started: it shows how far that is, with a button
 /// to stop it. Until it begins, or if iOS refuses it, an app only gets a few more seconds. The GPU is out of reach either
@@ -21,7 +22,10 @@ final class BackgroundTime {
     private var observers: [NotificationCenter.ObservationToken] = []
     private var isInFront = true
 
-    private var isWorking = false
+    private var isWorking = false {
+        // SwiftUI has nothing for this. iOS only heeds it while Refine is in front.
+        didSet { UIApplication.shared.isIdleTimerDisabled = isWorking }
+    }
     private var title = ""
     private var subtitle = ""
     private var progress = (done: Int64(0), total: Int64(1))

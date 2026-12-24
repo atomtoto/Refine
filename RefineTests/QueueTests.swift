@@ -2,6 +2,9 @@ import Foundation
 import SwiftData
 import Synchronization
 import Testing
+#if os(iOS)
+import UIKit
+#endif
 @testable import Refine
 
 /// Waits for what happens on other threads.
@@ -329,6 +332,29 @@ final class RestorationQueueTests {
         #expect(tracks[2].isRestored)
         #expect(!FileManager.default.fileExists(atPath: urls[0].deletingLastPathComponent().path(percentEncoded: false)))
     }
+
+    #if os(iOS)
+    /// From the first track to the last, and no longer: left on, it would drain the battery.
+    @Test func theScreenStaysOnWhileTracksAreRestored() async throws {
+        let app = UIApplication.shared
+        let tracks = try makeTracks(3)
+        engine.state.withLock { $0.failing = tracks[2].originalURL }
+        processor.restore(tracks, with: settings)
+        #expect(app.isIdleTimerDisabled)
+        engine.permit(1)
+        try await eventually("The second never started") { engine.started.count == 2 }
+        #expect(app.isIdleTimerDisabled)
+        try await finishEverything()
+        #expect(processor.lastError != nil)
+        try await eventually("The screen was left on") { !app.isIdleTimerDisabled }
+
+        engine.state.withLock { $0.permits = 0 }
+        processor.restore(tracks, with: settings)
+        #expect(app.isIdleTimerDisabled)
+        processor.cancelAllRestorations()
+        try await eventually("The screen was left on") { !app.isIdleTimerDisabled }
+    }
+    #endif
 
     /// The whole path: files imported, analysed a few at a time, then restored from the top of the library.
     @Test func tracksJustImportedWaitForTheirAnalysis() async throws {

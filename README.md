@@ -52,3 +52,12 @@ L'icône est un document Icon Composer (`Refine/AppIcon.icon`) dont le fond est 
 Les aperçus du sélecteur d'icône sont les exports iOS 27 d'`AppIcon.icon` et d'`AppIconClassic.icon` : `ictool <document>.icon --export-image --platform iOS --rendition Default|Dark --width 360 --height 360 --scale 1 --design-generation 27` (`ictool` est dans `Icon Composer.app`). Les pages À propos, Commentaires et Soutenir Refine viennent du paquet `Atom-Shared`, dont l'icône Refine reprend cet export.
 
 Les textes de l'app et du widget vivent dans deux String Catalogs (`Refine/Resources/Localizable.xcstrings`, `RefineWidgets/Localizable.xcstrings`) : le français est la langue source, l'anglais la traduction.
+
+## Publier une version
+
+Deux workflows, dans l'onglet Actions de GitHub, sans numéro à saisir :
+
+- **TestFlight** : Xcode Cloud compile l'app iPhone, iPad et Mac, et GitHub la remet aux testeurs internes, ou aussi aux externes.
+- **Release**, depuis `main` : la même chose pour les testeurs internes, les versions iOS et macOS prêtes à soumettre dans App Store Connect, puis une release GitHub avec l'IPA Ad Hoc et l'app Mac notarisée.
+
+La version suit le dernier tag `v*` ; celle du projet ne sert qu'aux compilations locales. Les étapes sont communes à toutes les apps : elles sont dans [Atom-Shared](https://github.com/atomtoto/Atom-Shared#releases), avec la mise en place.
